@@ -14,7 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      analyzed_leads: {
+        Row: {
+          analyzed_at: string
+          confidence_score: number
+          customer_id: string
+          detection_flags: Json | null
+          id: string
+          is_likely_fake: boolean
+          lead_company: string | null
+          lead_email: string
+          lead_message: string | null
+          lead_name: string | null
+        }
+        Insert: {
+          analyzed_at?: string
+          confidence_score: number
+          customer_id: string
+          detection_flags?: Json | null
+          id?: string
+          is_likely_fake?: boolean
+          lead_company?: string | null
+          lead_email: string
+          lead_message?: string | null
+          lead_name?: string | null
+        }
+        Update: {
+          analyzed_at?: string
+          confidence_score?: number
+          customer_id?: string
+          detection_flags?: Json | null
+          id?: string
+          is_likely_fake?: boolean
+          lead_company?: string | null
+          lead_email?: string
+          lead_message?: string | null
+          lead_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analyzed_leads_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          company_name: string
+          created_at: string
+          id: string
+          monthly_limit: number
+          plan_tier: string
+          user_id: string
+          webhook_secret: string
+        }
+        Insert: {
+          company_name: string
+          created_at?: string
+          id?: string
+          monthly_limit?: number
+          plan_tier?: string
+          user_id: string
+          webhook_secret?: string
+        }
+        Update: {
+          company_name?: string
+          created_at?: string
+          id?: string
+          monthly_limit?: number
+          plan_tier?: string
+          user_id?: string
+          webhook_secret?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
