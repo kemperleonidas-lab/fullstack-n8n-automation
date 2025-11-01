@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Link } from "react-router-dom";
 import { Check, Shield, Mail, Bot, TrendingDown, Gauge, ArrowRight, Sparkles, Brain, ShieldCheck, DollarSign, BarChart3, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
 import { useRef } from "react";
 import { LeadPreviewCard } from "@/components/LeadPreviewCard";
 
@@ -52,6 +53,8 @@ export default function LandingPage() {
   const [leadsPerMonth, setLeadsPerMonth] = useState("500");
   const [fakePercent, setFakePercent] = useState("18");
   const [sdrCost, setSdrCost] = useState("35");
+  const [selectedPlan, setSelectedPlan] = useState<"starter" | "pro" | "premium">("pro");
+  const [isAnnual, setIsAnnual] = useState(false);
   
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 150]);
@@ -112,8 +115,21 @@ export default function LandingPage() {
   const leads = parseInt(leadsPerMonth) || 0;
   const fakePercentNum = parseInt(fakePercent) || 0;
   const sdrCostNum = parseInt(sdrCost) || 0;
-  const monthlyWaste = Math.round((leads * fakePercentNum / 100) * (sdrCostNum / 60) * 15);
+  const monthlyWaste = Math.round((leads * fakePercentNum / 100) * (sdrCostNum * 2.5));
   const hoursSaved = Math.round((leads * fakePercentNum / 100) * 0.25);
+  
+  const planCosts = {
+    starter: { monthly: 29, annual: 279 },
+    pro: { monthly: 99, annual: 950 },
+    premium: { monthly: 249, annual: 2390 },
+  };
+  
+  const planCost = isAnnual 
+    ? planCosts[selectedPlan].annual / 12
+    : planCosts[selectedPlan].monthly;
+    
+  const netSavings = monthlyWaste - planCost;
+  const roi = monthlyWaste > 0 ? monthlyWaste / planCost : 0;
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -853,13 +869,13 @@ export default function LandingPage() {
       {/* ROI Calculator */}
       <section className="bg-white py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <AnimatedSection>
               <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gray-900 leading-tight">
-                Calculate What Fake Leads Are Actually Costing You
+                Calculate Your Savings
               </h2>
               <p className="text-center text-lg text-gray-600 mb-10 leading-relaxed">
-                Most companies don't realize they're losing $500-$5,000 monthly to fake submissions
+                See how much time and money you'll save with SLF
               </p>
             </AnimatedSection>
             
@@ -867,6 +883,7 @@ export default function LandingPage() {
               <Card className="border-gray-200 shadow-lg">
                 <CardContent className="pt-8 pb-8">
                   <div className="space-y-6">
+                    {/* Step 1: Input Fields */}
                     <div>
                       <label className="text-sm font-semibold mb-3 block text-gray-900">Leads per month</label>
                       <Input
@@ -909,29 +926,125 @@ export default function LandingPage() {
                         className="text-lg"
                       />
                     </div>
-                    <motion.div 
-                      key={monthlyWaste}
-                      initial={{ scale: 0.95, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                      className="p-8 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200"
-                    >
-                      <div className="text-center">
-                        <div className="text-sm text-gray-600 mb-2 font-medium">Estimated monthly waste</div>
+
+                    {/* Step 2: Plan Selector */}
+                    <div className="pt-4 border-t border-gray-200">
+                      <h3 className="text-lg font-semibold mb-3 text-gray-900">Choose your plan</h3>
+                      <div className="flex gap-3 mb-4">
+                        {[
+                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$279/yr" },
+                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$950/yr", popular: true },
+                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$2,390/yr" },
+                        ].map((plan) => (
+                          <div key={plan.id} className="flex-1 relative">
+                            {plan.popular && (
+                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">
+                                Most Popular
+                              </div>
+                            )}
+                            <motion.button
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() => setSelectedPlan(plan.id)}
+                              className={`w-full p-3 rounded-lg border-2 transition-all ${
+                                selectedPlan === plan.id
+                                  ? "border-blue-600 bg-blue-50 text-blue-700"
+                                  : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
+                              }`}
+                            >
+                              <div className="font-bold text-sm">{plan.name}</div>
+                              <div className="text-xs font-semibold mt-1">
+                                {isAnnual ? plan.annual : plan.price}
+                              </div>
+                            </motion.button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={isAnnual}
+                          onCheckedChange={setIsAnnual}
+                        />
+                        <label className="text-sm text-gray-600">
+                          Annual billing (Save 20%)
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Step 3: Comparison Layout */}
+                    <div className="grid md:grid-cols-2 gap-4 pt-4">
+                      <motion.div 
+                        key={monthlyWaste}
+                        initial={{ scale: 0.95, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.3 }}
+                        className="p-6 rounded-lg bg-rose-50 border-l-4 border-rose-500"
+                      >
+                        <div className="text-xs text-gray-600 mb-1 font-medium">Current monthly waste</div>
                         <motion.div 
                           key={monthlyWaste}
                           initial={{ scale: 1.2 }}
                           animate={{ scale: 1 }}
-                          className="text-5xl font-bold text-blue-700 mb-4"
-                          style={{ letterSpacing: "-0.02em" }}
+                          className="text-4xl font-bold text-rose-600 mb-1"
                         >
-                          ${monthlyWaste}
+                          ${monthlyWaste.toLocaleString()}
                         </motion.div>
-                        <div className="text-sm text-gray-700 font-medium">
-                          SLF could save ~{hoursSaved} hours/month
+                        <div className="text-sm text-gray-600">Cost from fake leads</div>
+                      </motion.div>
+
+                      <motion.div 
+                        key={`${selectedPlan}-${isAnnual}`}
+                        initial={{ scale: 0.95, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.3 }}
+                        className="p-6 rounded-lg bg-emerald-50 border-l-4 border-emerald-500"
+                      >
+                        <div className="text-xs text-gray-600 mb-1 font-medium">With SLF</div>
+                        <motion.div 
+                          key={`cost-${selectedPlan}-${isAnnual}`}
+                          initial={{ scale: 1.2 }}
+                          animate={{ scale: 1 }}
+                          className="text-4xl font-bold text-emerald-600 mb-1"
+                        >
+                          ${Math.round(planCost).toLocaleString()}/mo
+                        </motion.div>
+                        <div className="text-sm text-gray-600">Plan cost</div>
+                      </motion.div>
+                    </div>
+
+                    {/* Result Banner */}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`${netSavings}-${roi}`}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className={`p-4 rounded-lg text-center ${
+                          roi > 10 ? "bg-emerald-100 text-emerald-800" :
+                          roi >= 3 ? "bg-amber-100 text-amber-800" :
+                          "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        <div className="text-xl font-bold">
+                          Net savings: ${Math.round(netSavings).toLocaleString()}/mo • ROI: {roi.toFixed(1)}×
                         </div>
-                      </div>
-                    </motion.div>
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {/* Step 4: Enhanced CTA */}
+                    <div className="pt-4 text-center space-y-3">
+                      <Link to="/signup" className="w-full block">
+                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
+                            Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
+                          </Button>
+                        </motion.div>
+                      </Link>
+                      <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
+                        → Try live demo with your own leads
+                      </Link>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
