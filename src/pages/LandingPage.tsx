@@ -704,14 +704,11 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
             <AnimatedSection>
-              <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-gray-900 leading-tight">
+              <h2 className="text-4xl font-bold text-center mb-4 text-gray-900 leading-tight">
                 Try It Live
               </h2>
-              <p className="text-center text-sm text-gray-500 mb-6">
+              <p className="text-center text-xl text-gray-600 mb-10 leading-relaxed">
                 Test with real or fake examples to see instant scoring
-              </p>
-              <p className="text-center text-gray-600 mb-10 leading-relaxed">
-                Sample simulation — enter email and message to see scoring
               </p>
             </AnimatedSection>
             
@@ -720,7 +717,7 @@ export default function LandingPage() {
                 <CardContent className="pt-8 pb-8 space-y-4">
                   <div>
                     <label className="text-xs text-gray-500 mb-1 block">
-                      Try: temp123@throwaway.email or john@startup.io
+                      Try: temp123@throwaway.email or sarah@techstartup.io
                     </label>
                     <motion.div whileFocus={{ scale: 1.02 }}>
                       <Input
@@ -732,9 +729,6 @@ export default function LandingPage() {
                     </motion.div>
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">
-                      Try: "I want to learn more" (human) vs "I am interested in services" (AI)
-                    </label>
                     <motion.div whileFocus={{ scale: 1.02 }}>
                       <Input
                         placeholder="Type a message..."
@@ -797,11 +791,18 @@ export default function LandingPage() {
                     </motion.div>
                   )}
                   
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Link to="/signup" className="w-full block">
-                      <Button className="w-full mt-4 bg-blue-600 hover:bg-blue-700">Analyze 100 Leads Free</Button>
-                    </Link>
-                  </motion.div>
+                  <div className="space-y-2">
+                    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                      <Link to="/demo" className="w-full block">
+                        <Button className="w-full mt-4 bg-blue-600 hover:bg-blue-700 py-4 text-lg font-semibold">
+                          See Live Results →
+                        </Button>
+                      </Link>
+                    </motion.div>
+                    <p className="text-sm text-gray-500 text-center">
+                      No signup required • Instant analysis
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             </AnimatedSection>
