@@ -115,7 +115,7 @@ export default function LandingPage() {
   const leads = parseInt(leadsPerMonth) || 0;
   const fakePercentNum = parseInt(fakePercent) || 0;
   const sdrCostNum = parseInt(sdrCost) || 0;
-  const monthlyWaste = Math.round((leads * fakePercentNum / 100) * (sdrCostNum * 2.5));
+  const monthlyWaste = Math.round((leads * fakePercentNum / 100) * 0.25 * sdrCostNum);
   const hoursSaved = Math.round((leads * fakePercentNum / 100) * 0.25);
   
   const planCosts = {
