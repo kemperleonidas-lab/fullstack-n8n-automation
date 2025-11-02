@@ -1109,7 +1109,7 @@ export default function LandingPage() {
                   <motion.div whileHover={{ y: -8, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.15)" }}>
                     <Card className={`relative h-full ${plan.popular ? "border-primary border-2" : ""}`}>
                       {plan.popular && (
-                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-4 py-1.5 rounded-full font-semibold">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-4 py-1.5 rounded-full font-semibold z-10">
                           Most Popular
                         </div>
                       )}
