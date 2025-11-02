@@ -932,13 +932,13 @@ export default function LandingPage() {
                       <h3 className="text-lg font-semibold mb-3 text-gray-900">Choose your plan</h3>
                       <div className="flex gap-3 mb-4">
                         {[
-                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$279/yr" },
-                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$950/yr", popular: true },
-                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$2,390/yr" },
+                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$23/mo" },
+                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$79/mo", popular: true },
+                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$199/mo" },
                         ].map((plan) => (
                           <div key={plan.id} className="flex-1 relative">
                             {plan.popular && (
-                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">
+                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-semibold whitespace-nowrap z-10">
                                 Most Popular
                               </div>
                             )}
