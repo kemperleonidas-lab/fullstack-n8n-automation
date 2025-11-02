@@ -10,9 +10,9 @@ import { toast } from "sonner";
 
 // TODO: Replace with actual Stripe price IDs once products are created
 const STRIPE_PRICES = {
-  starter: "price_starter_placeholder", // $49/mo
-  pro: "price_pro_placeholder",         // $79/mo - update to $149 in Stripe
-  enterprise: "contact",                 // Custom pricing
+  starter: "price_starter_placeholder", // $29/mo
+  pro: "price_pro_placeholder",         // $99/mo
+  premium: "price_premium_placeholder", // $249/mo
 };
 
 interface Customer {
@@ -25,21 +25,53 @@ interface Customer {
 const plans = [
   {
     name: "Starter",
-    price: "$49",
+    price: "$29",
     limit: 500,
-    features: ["500 leads/month", "Basic validation", "Email support", "7-day history"],
+    popular: false,
+    features: [
+      "500 leads/month",
+      "Form integration",
+      "Email validation",
+      "Domain age verification",
+      "AI text detection",
+      "Dashboard access",
+      "7-day lead history",
+      "Email support"
+    ],
   },
   {
     name: "Pro",
-    price: "$149",
-    limit: 2000,
-    features: ["2,000 leads/month", "Advanced validation", "Priority support", "90-day history", "Custom alerts"],
+    price: "$99",
+    limit: 2500,
+    popular: true,
+    features: [
+      "Everything in Starter, plus:",
+      "2,500 leads/month",
+      "Webhook alerts",
+      "API access",
+      "Business-domain matching",
+      "Form time tracking",
+      "Detailed AI reasoning",
+      "Export to CSV",
+      "30-day lead history",
+      "Priority support"
+    ],
   },
   {
-    name: "Enterprise",
-    price: "Custom",
+    name: "Premium",
+    price: "$249",
     limit: 10000,
-    features: ["10,000+ leads/month", "AI-powered validation", "24/7 support", "Unlimited history", "Custom integration", "Dedicated account manager"],
+    popular: false,
+    features: [
+      "Everything in Pro, plus:",
+      "10,000 leads/month",
+      "Custom confidence thresholds",
+      "Automated actions",
+      "90-day lead history",
+      "3 team members",
+      "White-label reports",
+      "Monthly consultation call"
+    ],
   },
 ];
 
@@ -85,10 +117,6 @@ export default function Billing() {
   };
 
   const handleUpgrade = async (planName: string, priceId: string) => {
-    if (priceId === "contact") {
-      toast.info("Please contact sales for Enterprise pricing");
-      return;
-    }
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -219,11 +247,18 @@ export default function Billing() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle>{plan.name}</CardTitle>
-                    {isCurrentPlan && (
-                      <Badge variant="outline" className="bg-primary/10 text-primary">
-                        Current
-                      </Badge>
-                    )}
+                    <div className="flex gap-2">
+                      {plan.popular && (
+                        <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20">
+                          Most Popular
+                        </Badge>
+                      )}
+                      {isCurrentPlan && (
+                        <Badge variant="outline" className="bg-primary/10 text-primary">
+                          Current
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <div className="mt-4">
                     <span className="text-3xl font-bold text-primary">{plan.price}</span>
@@ -248,11 +283,11 @@ export default function Billing() {
                     onClick={() => {
                       const priceId = plan.name === "Starter" ? STRIPE_PRICES.starter :
                                       plan.name === "Pro" ? STRIPE_PRICES.pro :
-                                      STRIPE_PRICES.enterprise;
+                                      STRIPE_PRICES.premium;
                       handleUpgrade(plan.name, priceId);
                     }}
                   >
-                    {isCurrentPlan ? "Current Plan" : plan.price === "Custom" ? "Contact Sales" : "Upgrade"}
+                    {isCurrentPlan ? "Current Plan" : "Upgrade"}
                   </Button>
                 </CardContent>
               </Card>
