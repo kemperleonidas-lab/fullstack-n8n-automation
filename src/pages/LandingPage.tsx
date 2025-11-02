@@ -157,6 +157,9 @@ export default function LandingPage() {
               SLF
             </Link>
             <div className="hidden md:flex items-center gap-6">
+              <Link to="/demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Live Demo
+              </Link>
               <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 How It Works
               </a>
@@ -261,18 +264,18 @@ export default function LandingPage() {
                     </Button>
                   </motion.div>
                 </Link>
-                <a href="#how-it-works">
+                <Link to="/demo">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button 
                       size="lg" 
                       variant="ghost" 
                       className="text-base text-gray-300 hover:text-white hover:bg-white/10 px-8 py-6"
                     >
-                      See How It Works
+                      Try Live Demo
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </motion.div>
-                </a>
+                </Link>
               </motion.div>
             </motion.div>
 
