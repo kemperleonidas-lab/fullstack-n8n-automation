@@ -119,17 +119,33 @@ export default function LandingPage() {
   const hoursSaved = Math.round((leads * fakePercentNum / 100) * 0.25);
   
   const planCosts = {
-    starter: { monthly: 29, annual: 279 },
-    pro: { monthly: 99, annual: 950 },
-    premium: { monthly: 249, annual: 2390 },
+    starter: { monthly: 29, annual: 279, limit: 500 },
+    pro: { monthly: 99, annual: 950, limit: 2500 },
+    premium: { monthly: 249, annual: 2390, limit: 10000 },
   };
+
+  // Determine correct plan based on lead volume
+  const getCorrectPlan = (leadCount: number): "starter" | "pro" | "premium" => {
+    if (leadCount <= 500) return "starter";
+    if (leadCount <= 2500) return "pro";
+    return "premium";
+  };
+
+  const correctPlan = getCorrectPlan(leads);
+  const isPlanSufficient = planCosts[selectedPlan].limit >= leads;
+  const showCustomPricingNote = leads > 10000;
+
+  // Auto-select correct plan when leads change
+  useEffect(() => {
+    setSelectedPlan(correctPlan);
+  }, [leads]);
   
   const planCost = isAnnual 
     ? planCosts[selectedPlan].annual / 12
     : planCosts[selectedPlan].monthly;
     
-  const netSavings = monthlyWaste - planCost;
-  const roi = monthlyWaste > 0 ? monthlyWaste / planCost : 0;
+  const netSavings = isPlanSufficient ? monthlyWaste - planCost : 0;
+  const roi = isPlanSufficient && monthlyWaste > 0 ? monthlyWaste / planCost : 0;
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -936,9 +952,9 @@ export default function LandingPage() {
                       <h3 className="text-lg font-semibold mb-3 text-gray-900">Choose your plan</h3>
                       <div className="flex gap-3 mb-4">
                         {[
-                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$23/mo" },
-                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$79/mo", popular: true },
-                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$199/mo" },
+                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$23/mo", limit: 500 },
+                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$79/mo", popular: true, limit: 2500 },
+                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$199/mo", limit: 10000 },
                         ].map((plan) => (
                           <div key={plan.id} className="flex-1 relative">
                             {plan.popular && (
@@ -964,6 +980,29 @@ export default function LandingPage() {
                           </div>
                         ))}
                       </div>
+                      
+                      {/* Warning for insufficient plan */}
+                      {!isPlanSufficient && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800"
+                        >
+                          <span className="font-semibold">⚠️ This plan only includes {planCosts[selectedPlan].limit.toLocaleString()} leads/month.</span> You need <span className="font-bold">{correctPlan.charAt(0).toUpperCase() + correctPlan.slice(1)}</span> for {leads.toLocaleString()} leads/month.
+                        </motion.div>
+                      )}
+
+                      {/* Custom pricing note */}
+                      {showCustomPricingNote && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800"
+                        >
+                          💼 For {leads.toLocaleString()} leads/month, <span className="font-semibold">contact us for custom pricing</span>
+                        </motion.div>
+                      )}
+
                       <div className="flex items-center gap-2">
                         <Switch
                           checked={isAnnual}
@@ -1038,16 +1077,29 @@ export default function LandingPage() {
 
                     {/* Step 4: Enhanced CTA */}
                     <div className="pt-4 text-center space-y-3">
-                      <Link to="/signup" className="w-full block">
+                      {isPlanSufficient ? (
+                        <>
+                          <Link to="/signup" className="w-full block">
+                            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
+                                Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
+                              </Button>
+                            </motion.div>
+                          </Link>
+                          <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
+                            → Try live demo with your own leads
+                          </Link>
+                        </>
+                      ) : (
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
-                            Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
+                          <Button 
+                            onClick={() => setSelectedPlan(correctPlan)}
+                            className="w-full bg-amber-600 hover:bg-amber-700 text-white px-8 py-4 text-lg"
+                          >
+                            Select {correctPlan.charAt(0).toUpperCase() + correctPlan.slice(1)} Plan
                           </Button>
                         </motion.div>
-                      </Link>
-                      <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
-                        → Try live demo with your own leads
-                      </Link>
+                      )}
                     </div>
                   </div>
                 </CardContent>
