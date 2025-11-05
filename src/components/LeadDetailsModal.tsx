@@ -5,13 +5,14 @@ import { Progress } from "@/components/ui/progress";
 
 interface Lead {
   id: string;
-  lead_email: string;
-  lead_name: string | null;
-  lead_company: string | null;
-  confidence_score: number;
-  detection_flags: any;
-  analyzed_at: string;
-  lead_message?: string | null;
+  email: string;
+  name: string | null;
+  company: string | null;
+  action: 'PASS' | 'REVIEW' | 'BLOCK';
+  flags: any;
+  created_at: string;
+  user_id: string;
+  message?: string | null;
 }
 
 interface LeadDetailsModalProps {
@@ -29,6 +30,15 @@ interface ValidationItem {
 
 export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalProps) {
   if (!lead) return null;
+
+  // Convert action to score for display purposes
+  const getScoreFromAction = (action: string) => {
+    if (action === 'PASS') return 90;
+    if (action === 'REVIEW') return 60;
+    return 30;
+  };
+
+  const confidenceScore = getScoreFromAction(lead.action);
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-success";
@@ -48,10 +58,9 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
     return XCircle;
   };
 
-  // Generate validation breakdown based on confidence score and flags
+  // Generate validation breakdown based on action and flags
   const generateValidationBreakdown = (): ValidationItem[] => {
-    const flags = lead.detection_flags || {};
-    const baseScore = lead.confidence_score;
+    const flags = lead.flags || {};
 
     return [
       {
@@ -80,7 +89,7 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
       },
       {
         name: "Form Completion Time",
-        score: flags.duplicate_submission ? 30 : Math.max(70, baseScore - 10),
+        score: flags.duplicate_submission ? 30 : confidenceScore,
         icon: Clock,
         details: flags.duplicate_submission 
           ? "Unusually fast completion (possible bot)" 
@@ -98,7 +107,7 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
   };
 
   const validationItems = generateValidationBreakdown();
-  const ScoreIcon = getScoreIcon(lead.confidence_score);
+  const ScoreIcon = getScoreIcon(confidenceScore);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -111,14 +120,14 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
           {/* Overall Score */}
           <div className="text-center p-6 bg-muted/30 rounded-lg border">
             <div className="flex items-center justify-center gap-3 mb-2">
-              <ScoreIcon className={`h-8 w-8 ${getScoreColor(lead.confidence_score)}`} />
-              <span className={`text-5xl font-bold ${getScoreColor(lead.confidence_score)}`}>
-                {lead.confidence_score}
+              <ScoreIcon className={`h-8 w-8 ${getScoreColor(confidenceScore)}`} />
+              <span className={`text-5xl font-bold ${getScoreColor(confidenceScore)}`}>
+                {confidenceScore}
               </span>
             </div>
             <p className="text-muted-foreground">Overall Confidence Score</p>
-            <Badge variant="outline" className={`mt-2 ${getScoreBadgeClass(lead.confidence_score)}`}>
-              {lead.confidence_score >= 80 ? "High Quality" : lead.confidence_score >= 50 ? "Suspicious" : "Blocked"}
+            <Badge variant="outline" className={`mt-2 ${getScoreBadgeClass(confidenceScore)}`}>
+              {lead.action}
             </Badge>
           </div>
 
@@ -126,18 +135,18 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
           <div className="grid gap-2 p-4 bg-muted/20 rounded-lg">
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Email:</span>
-              <span className="font-medium">{lead.lead_email}</span>
+              <span className="font-medium">{lead.email}</span>
             </div>
-            {lead.lead_name && (
+            {lead.name && (
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Name:</span>
-                <span className="font-medium">{lead.lead_name}</span>
+                <span className="font-medium">{lead.name}</span>
               </div>
             )}
-            {lead.lead_company && (
+            {lead.company && (
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Company:</span>
-                <span className="font-medium">{lead.lead_company}</span>
+                <span className="font-medium">{lead.company}</span>
               </div>
             )}
           </div>
