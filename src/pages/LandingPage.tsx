@@ -715,7 +715,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Interactive Demo */}
+      {/* DEMO FEATURE - HIDDEN FOR MVP LAUNCH - Interactive Demo Section 
       <section className="bg-white py-16 md:py-24 border-y border-gray-200">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
@@ -775,7 +775,6 @@ export default function LandingPage() {
                         </motion.span>
                       </div>
                       
-                      {/* Visual percentage breakdown */}
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-success font-medium">Valid (85%)</span>
@@ -825,6 +824,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      */}
 
       {/* Comparison Table */}
       <section className="bg-gray-50 py-16 md:py-24">
