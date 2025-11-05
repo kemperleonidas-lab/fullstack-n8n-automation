@@ -173,9 +173,11 @@ export default function LandingPage() {
               SLF
             </Link>
             <div className="hidden md:flex items-center gap-6">
+              {/* DEMO FEATURE - HIDDEN FOR MVP 
               <Link to="/demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 Live Demo
               </Link>
+              */}
               <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 How It Works
               </a>
@@ -280,6 +282,7 @@ export default function LandingPage() {
                     </Button>
                   </motion.div>
                 </Link>
+                {/* DEMO FEATURE - HIDDEN FOR MVP
                 <Link to="/demo">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button 
@@ -292,6 +295,7 @@ export default function LandingPage() {
                     </Button>
                   </motion.div>
                 </Link>
+                */}
               </motion.div>
             </motion.div>
 
@@ -1084,11 +1088,13 @@ export default function LandingPage() {
                               <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
                                 Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
                               </Button>
-                            </motion.div>
+                          </motion.div>
                           </Link>
+                          {/* DEMO FEATURE - HIDDEN FOR MVP
                           <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
                             → Try live demo with your own leads
                           </Link>
+                          */}
                         </>
                       ) : (
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>

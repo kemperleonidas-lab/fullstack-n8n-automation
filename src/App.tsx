@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Layout from "./components/Layout";
 import LandingPage from "./pages/LandingPage";
-// DEMO FEATURE - HIDDEN FOR MVP LAUNCH
+// DEMO FEATURE - HIDDEN FOR MVP
 // import Demo from "./pages/Demo";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -42,7 +42,8 @@ const App = () => (
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<LandingPage />} />
-            {/* DEMO FEATURE - HIDDEN FOR MVP LAUNCH */}
+            {/* DEMO FEATURE - HIDDEN FOR MVP - Redirect to homepage */}
+            <Route path="/demo" element={<Navigate to="/" replace />} />
             {/* <Route path="/demo" element={<Demo />} /> */}
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
