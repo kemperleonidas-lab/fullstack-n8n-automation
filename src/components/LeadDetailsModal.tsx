@@ -5,14 +5,15 @@ import { Progress } from "@/components/ui/progress";
 
 interface Lead {
   id: string;
-  email: string;
-  name: string | null;
-  company: string | null;
-  action: 'PASS' | 'REVIEW' | 'BLOCK';
-  flags: any;
-  created_at: string;
-  user_id: string;
-  message?: string | null;
+  lead_email: string;
+  lead_name: string | null;
+  lead_company: string | null;
+  confidence_score: number;
+  is_likely_fake: boolean;
+  detection_flags: any;
+  analyzed_at: string;
+  customer_id: string;
+  lead_message?: string | null;
 }
 
 interface LeadDetailsModalProps {
@@ -31,14 +32,7 @@ interface ValidationItem {
 export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalProps) {
   if (!lead) return null;
 
-  // Convert action to score for display purposes
-  const getScoreFromAction = (action: string) => {
-    if (action === 'PASS') return 90;
-    if (action === 'REVIEW') return 60;
-    return 30;
-  };
-
-  const confidenceScore = getScoreFromAction(lead.action);
+  const confidenceScore = lead.confidence_score;
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-success";
@@ -58,9 +52,9 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
     return XCircle;
   };
 
-  // Generate validation breakdown based on action and flags
+  // Generate validation breakdown based on confidence score and flags
   const generateValidationBreakdown = (): ValidationItem[] => {
-    const flags = lead.flags || {};
+    const flags = lead.detection_flags || {};
 
     return [
       {
@@ -127,7 +121,7 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
             </div>
             <p className="text-muted-foreground">Overall Confidence Score</p>
             <Badge variant="outline" className={`mt-2 ${getScoreBadgeClass(confidenceScore)}`}>
-              {lead.action}
+              {lead.is_likely_fake ? "High Risk" : confidenceScore >= 70 ? "Valid" : "Suspicious"}
             </Badge>
           </div>
 
@@ -135,18 +129,18 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
           <div className="grid gap-2 p-4 bg-muted/20 rounded-lg">
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Email:</span>
-              <span className="font-medium">{lead.email}</span>
+              <span className="font-medium">{lead.lead_email}</span>
             </div>
-            {lead.name && (
+            {lead.lead_name && (
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Name:</span>
-                <span className="font-medium">{lead.name}</span>
+                <span className="font-medium">{lead.lead_name}</span>
               </div>
             )}
-            {lead.company && (
+            {lead.lead_company && (
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Company:</span>
-                <span className="font-medium">{lead.company}</span>
+                <span className="font-medium">{lead.lead_company}</span>
               </div>
             )}
           </div>

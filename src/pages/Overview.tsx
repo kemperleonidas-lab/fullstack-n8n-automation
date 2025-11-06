@@ -10,19 +10,21 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TrendingUp, AlertTriangle, CheckCircle, XCircle, Search, Download, Eye } from "lucide-react";
 import { FlagPill } from "@/components/FlagPill";
+import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { format } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { LeadDetailsModal } from "@/components/LeadDetailsModal";
 
 interface Lead {
   id: string;
-  email: string;
-  name: string | null;
-  company: string | null;
-  action: 'PASS' | 'REVIEW' | 'BLOCK';
-  flags: any;
-  created_at: string;
-  user_id: string;
+  lead_email: string;
+  lead_name: string | null;
+  lead_company: string | null;
+  confidence_score: number;
+  is_likely_fake: boolean;
+  detection_flags: any;
+  analyzed_at: string;
+  customer_id: string;
 }
 
 export default function Overview() {
@@ -59,17 +61,16 @@ export default function Overview() {
 
   const fetchLeads = async () => {
     try {
-      // Type cast to any to work around missing table in types
-      const { data, error } = await (supabase as any)
-        .from("leads")
+      const { data, error } = await supabase
+        .from("analyzed_leads")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("analyzed_at", { ascending: false });
 
       if (error) throw error;
 
-      setLeads((data as Lead[]) || []);
-      calculateStats((data as Lead[]) || []);
-      generateChartData((data as Lead[]) || []);
+      setLeads(data || []);
+      calculateStats(data || []);
+      generateChartData(data || []);
     } catch (error) {
       console.error("Error fetching leads:", error);
     } finally {
@@ -79,13 +80,13 @@ export default function Overview() {
 
   const subscribeToLeads = () => {
     const channel = supabase
-      .channel("leads_changes")
+      .channel("analyzed_leads_changes")
       .on(
         "postgres_changes",
         {
           event: "*",
           schema: "public",
-          table: "leads",
+          table: "analyzed_leads",
         },
         () => {
           fetchLeads();
@@ -100,9 +101,9 @@ export default function Overview() {
 
   const calculateStats = (data: Lead[]) => {
     const total = data.length;
-    const highQuality = data.filter((lead) => lead.action === 'PASS').length;
-    const suspicious = data.filter((lead) => lead.action === 'REVIEW').length;
-    const blocked = data.filter((lead) => lead.action === 'BLOCK').length;
+    const highQuality = data.filter((lead) => lead.confidence_score >= 70).length;
+    const suspicious = data.filter((lead) => lead.confidence_score >= 40 && lead.confidence_score < 70).length;
+    const blocked = data.filter((lead) => lead.confidence_score < 40).length;
 
     setStats({
       total,
@@ -123,17 +124,17 @@ export default function Overview() {
     if (daysAgo > 0) {
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - daysAgo);
-      filtered = filtered.filter((lead) => new Date(lead.created_at) >= cutoffDate);
+      filtered = filtered.filter((lead) => new Date(lead.analyzed_at) >= cutoffDate);
     }
 
     // Quality filter
     if (qualityFilter !== "all") {
       if (qualityFilter === "high") {
-        filtered = filtered.filter((lead) => lead.action === 'PASS');
+        filtered = filtered.filter((lead) => lead.confidence_score >= 70);
       } else if (qualityFilter === "suspicious") {
-        filtered = filtered.filter((lead) => lead.action === 'REVIEW');
+        filtered = filtered.filter((lead) => lead.confidence_score >= 40 && lead.confidence_score < 70);
       } else if (qualityFilter === "blocked") {
-        filtered = filtered.filter((lead) => lead.action === 'BLOCK');
+        filtered = filtered.filter((lead) => lead.confidence_score < 40);
       }
     }
 
@@ -142,9 +143,9 @@ export default function Overview() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
         (lead) =>
-          lead.email.toLowerCase().includes(query) ||
-          (lead.company && lead.company.toLowerCase().includes(query)) ||
-          (lead.name && lead.name.toLowerCase().includes(query))
+          lead.lead_email.toLowerCase().includes(query) ||
+          (lead.lead_company && lead.lead_company.toLowerCase().includes(query)) ||
+          (lead.lead_name && lead.lead_name.toLowerCase().includes(query))
       );
     }
 
@@ -157,13 +158,14 @@ export default function Overview() {
   };
 
   const handleExportCSV = () => {
-    const headers = ["Email", "Name", "Company", "Action", "Date"];
+    const headers = ["Email", "Name", "Company", "Confidence Score", "Likely Fake", "Date"];
     const rows = filteredLeads.map((lead) => [
-      lead.email,
-      lead.name || "-",
-      lead.company || "-",
-      lead.action,
-      format(new Date(lead.created_at), "MMM dd, yyyy"),
+      lead.lead_email,
+      lead.lead_name || "-",
+      lead.lead_company || "-",
+      lead.confidence_score,
+      lead.is_likely_fake ? "Yes" : "No",
+      format(new Date(lead.analyzed_at), "MMM dd, yyyy"),
     ]);
 
     const csv = [headers, ...rows].map((row) => row.join(",")).join("\n");
@@ -175,27 +177,6 @@ export default function Overview() {
     a.click();
   };
 
-  const getActionBadge = (action: string) => {
-    if (action === 'PASS') {
-      return (
-        <Badge variant="outline" className="bg-success/10 text-success border-success/20">
-          PASS
-        </Badge>
-      );
-    }
-    if (action === 'REVIEW') {
-      return (
-        <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">
-          REVIEW
-        </Badge>
-      );
-    }
-    return (
-      <Badge variant="outline" className="bg-danger/10 text-danger border-danger/20">
-        BLOCK
-      </Badge>
-    );
-  };
 
   const generateChartData = (data: Lead[]) => {
     const last30Days = Array.from({ length: 30 }, (_, i) => {
@@ -206,14 +187,14 @@ export default function Overview() {
 
     const chartData = last30Days.map((date) => {
       const dayLeads = data.filter(
-        (lead) => lead.created_at.split("T")[0] === date
+        (lead) => lead.analyzed_at.split("T")[0] === date
       );
 
       return {
         date: format(new Date(date), "MMM dd"),
-        valid: dayLeads.filter((l) => l.action === 'PASS').length,
-        suspicious: dayLeads.filter((l) => l.action === 'REVIEW').length,
-        fake: dayLeads.filter((l) => l.action === 'BLOCK').length,
+        valid: dayLeads.filter((l) => l.confidence_score >= 70).length,
+        suspicious: dayLeads.filter((l) => l.confidence_score >= 40 && l.confidence_score < 70).length,
+        fake: dayLeads.filter((l) => l.confidence_score < 40).length,
         total: dayLeads.length,
       };
     });
@@ -331,7 +312,7 @@ export default function Overview() {
                 <TableRow>
                   <TableHead>Email</TableHead>
                   <TableHead>Company</TableHead>
-                  <TableHead>Action</TableHead>
+                  <TableHead>Confidence</TableHead>
                   <TableHead>Flags</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -351,19 +332,21 @@ export default function Overview() {
                       className="cursor-pointer hover:bg-muted/50"
                       onClick={() => handleViewDetails(lead)}
                     >
-                      <TableCell className="font-medium">{lead.email}</TableCell>
-                      <TableCell>{lead.company || "-"}</TableCell>
-                      <TableCell>{getActionBadge(lead.action)}</TableCell>
+                      <TableCell className="font-medium">{lead.lead_email}</TableCell>
+                      <TableCell>{lead.lead_company || "-"}</TableCell>
+                      <TableCell>
+                        <ConfidenceBadge score={lead.confidence_score} />
+                      </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {Object.entries(lead.flags || {})
+                          {Object.entries(lead.detection_flags || {})
                             .filter(([_, value]) => value)
                             .map(([key]) => (
                               <FlagPill key={key} flag={key} />
                             ))}
                         </div>
                       </TableCell>
-                      <TableCell>{format(new Date(lead.created_at), "MMM dd, yyyy")}</TableCell>
+                      <TableCell>{format(new Date(lead.analyzed_at), "MMM dd, yyyy")}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="ghost"

@@ -8,18 +8,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { FlagPill } from "@/components/FlagPill";
+import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { format } from "date-fns";
 import { Search, Download } from "lucide-react";
 
 interface Lead {
   id: string;
-  email: string;
-  name: string | null;
-  company: string | null;
-  action: 'PASS' | 'REVIEW' | 'BLOCK';
-  flags: any;
-  created_at: string;
-  user_id: string;
+  lead_email: string;
+  lead_name: string | null;
+  lead_company: string | null;
+  confidence_score: number;
+  is_likely_fake: boolean;
+  detection_flags: any;
+  analyzed_at: string;
+  customer_id: string;
 }
 
 export default function AllLeads() {
@@ -27,7 +29,7 @@ export default function AllLeads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filteredLeads, setFilteredLeads] = useState<Lead[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [actionFilter, setActionFilter] = useState("all");
+  const [confidenceFilter, setConfidenceFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,19 +40,18 @@ export default function AllLeads() {
 
   useEffect(() => {
     filterLeads();
-  }, [searchQuery, actionFilter, leads]);
+  }, [searchQuery, confidenceFilter, leads]);
 
   const fetchLeads = async () => {
     try {
-      // Type cast to any to work around missing table in types
-      const { data, error } = await (supabase as any)
-        .from("leads")
+      const { data, error } = await supabase
+        .from("analyzed_leads")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("analyzed_at", { ascending: false });
 
       if (error) throw error;
 
-      setLeads((data as Lead[]) || []);
+      setLeads(data || []);
     } catch (error) {
       console.error("Error fetching leads:", error);
     } finally {
@@ -64,48 +65,34 @@ export default function AllLeads() {
     if (searchQuery) {
       filtered = filtered.filter(
         (lead) =>
-          lead.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          lead.company?.toLowerCase().includes(searchQuery.toLowerCase())
+          lead.lead_email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          lead.lead_company?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
-    if (actionFilter !== "all") {
-      filtered = filtered.filter((lead) => lead.action === actionFilter);
+    if (confidenceFilter !== "all") {
+      if (confidenceFilter === "high") {
+        filtered = filtered.filter((lead) => lead.confidence_score >= 70);
+      } else if (confidenceFilter === "medium") {
+        filtered = filtered.filter((lead) => lead.confidence_score >= 40 && lead.confidence_score < 70);
+      } else if (confidenceFilter === "low") {
+        filtered = filtered.filter((lead) => lead.confidence_score < 40);
+      }
     }
 
     setFilteredLeads(filtered);
   };
 
-  const getActionBadge = (action: string) => {
-    if (action === 'PASS') {
-      return (
-        <Badge variant="outline" className="bg-success/10 text-success border-success/20">
-          PASS
-        </Badge>
-      );
-    }
-    if (action === 'REVIEW') {
-      return (
-        <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">
-          REVIEW
-        </Badge>
-      );
-    }
-    return (
-      <Badge variant="outline" className="bg-danger/10 text-danger border-danger/20">
-        BLOCK
-      </Badge>
-    );
-  };
 
   const exportToCSV = () => {
-    const headers = ["Email", "Name", "Company", "Action", "Date"];
+    const headers = ["Email", "Name", "Company", "Confidence Score", "Likely Fake", "Date"];
     const rows = filteredLeads.map((lead) => [
-      lead.email,
-      lead.name || "",
-      lead.company || "",
-      lead.action,
-      format(new Date(lead.created_at), "yyyy-MM-dd HH:mm:ss"),
+      lead.lead_email,
+      lead.lead_name || "",
+      lead.lead_company || "",
+      lead.confidence_score,
+      lead.is_likely_fake ? "Yes" : "No",
+      format(new Date(lead.analyzed_at), "yyyy-MM-dd HH:mm:ss"),
     ]);
 
     const csvContent = [
@@ -152,15 +139,15 @@ export default function AllLeads() {
                 className="pl-10"
               />
             </div>
-            <Select value={actionFilter} onValueChange={setActionFilter}>
+            <Select value={confidenceFilter} onValueChange={setConfidenceFilter}>
               <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by action" />
+                <SelectValue placeholder="Filter by confidence" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Leads</SelectItem>
-                <SelectItem value="PASS">High Quality</SelectItem>
-                <SelectItem value="REVIEW">Suspicious</SelectItem>
-                <SelectItem value="BLOCK">Blocked</SelectItem>
+                <SelectItem value="high">High Confidence (70+)</SelectItem>
+                <SelectItem value="medium">Medium Confidence (40-69)</SelectItem>
+                <SelectItem value="low">Low Confidence (&lt;40)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -172,7 +159,7 @@ export default function AllLeads() {
                 <TableHead>Email</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Company</TableHead>
-                <TableHead>Action</TableHead>
+                <TableHead>Confidence</TableHead>
                 <TableHead>Flags</TableHead>
                 <TableHead>Date</TableHead>
               </TableRow>
@@ -180,24 +167,26 @@ export default function AllLeads() {
             <TableBody>
               {filteredLeads.map((lead) => (
                 <TableRow key={lead.id}>
-                  <TableCell className="font-medium">{lead.email}</TableCell>
-                  <TableCell>{lead.name || "-"}</TableCell>
-                  <TableCell>{lead.company || "-"}</TableCell>
-                  <TableCell>{getActionBadge(lead.action)}</TableCell>
+                  <TableCell className="font-medium">{lead.lead_email}</TableCell>
+                  <TableCell>{lead.lead_name || "-"}</TableCell>
+                  <TableCell>{lead.lead_company || "-"}</TableCell>
+                  <TableCell>
+                    <ConfidenceBadge score={lead.confidence_score} />
+                  </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                      {Object.entries(lead.flags || {})
+                      {Object.entries(lead.detection_flags || {})
                         .filter(([_, value]) => value)
                         .map(([key]) => (
                           <FlagPill key={key} flag={key} />
                         ))}
-                      {Object.values(lead.flags || {}).every((v) => !v) && (
+                      {Object.values(lead.detection_flags || {}).every((v) => !v) && (
                         <span className="text-muted-foreground text-sm">None</span>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
-                    {format(new Date(lead.created_at), "MMM dd, yyyy")}
+                    {format(new Date(lead.analyzed_at), "MMM dd, yyyy")}
                   </TableCell>
                 </TableRow>
               ))}
