@@ -16,50 +16,108 @@ export type Database = {
     Tables: {
       analyzed_leads: {
         Row: {
-          analyzed_at: string
-          confidence_score: number
-          customer_id: string
-          detection_flags: Json | null
+          action: string | null
+          ai_confidence: number | null
+          ai_detection_score: number | null
+          analyzed_at: string | null
+          breakdown: string | null
+          business_verification_score: number | null
+          color: string | null
+          confidence_score: number | null
+          created_at: string | null
+          detailed_explanation: string | null
+          detection_flags: string | null
+          domain_age_days: number | null
+          domain_age_score: number | null
+          domain_age_years: number | null
+          email_score: number | null
+          flag_count: number | null
+          flags: Json | null
           id: string
-          is_likely_fake: boolean
+          is_ai_generated: boolean | null
+          is_likely_fake: boolean | null
+          is_personal_email: boolean | null
           lead_company: string | null
+          lead_domain: string | null
           lead_email: string
           lead_message: string | null
           lead_name: string | null
+          lead_priority: string | null
+          lead_surname: string | null
+          lead_tier: string | null
+          user_id: string
+          verdict: string | null
+          verdict_explanation: string | null
         }
         Insert: {
-          analyzed_at?: string
-          confidence_score: number
-          customer_id: string
-          detection_flags?: Json | null
-          id?: string
-          is_likely_fake?: boolean
+          action?: string | null
+          ai_confidence?: number | null
+          ai_detection_score?: number | null
+          analyzed_at?: string | null
+          breakdown?: string | null
+          business_verification_score?: number | null
+          color?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          detailed_explanation?: string | null
+          detection_flags?: string | null
+          domain_age_days?: number | null
+          domain_age_score?: number | null
+          domain_age_years?: number | null
+          email_score?: number | null
+          flag_count?: number | null
+          flags?: Json | null
+          id: string
+          is_ai_generated?: boolean | null
+          is_likely_fake?: boolean | null
+          is_personal_email?: boolean | null
           lead_company?: string | null
+          lead_domain?: string | null
           lead_email: string
           lead_message?: string | null
           lead_name?: string | null
+          lead_priority?: string | null
+          lead_surname?: string | null
+          lead_tier?: string | null
+          user_id: string
+          verdict?: string | null
+          verdict_explanation?: string | null
         }
         Update: {
-          analyzed_at?: string
-          confidence_score?: number
-          customer_id?: string
-          detection_flags?: Json | null
+          action?: string | null
+          ai_confidence?: number | null
+          ai_detection_score?: number | null
+          analyzed_at?: string | null
+          breakdown?: string | null
+          business_verification_score?: number | null
+          color?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          detailed_explanation?: string | null
+          detection_flags?: string | null
+          domain_age_days?: number | null
+          domain_age_score?: number | null
+          domain_age_years?: number | null
+          email_score?: number | null
+          flag_count?: number | null
+          flags?: Json | null
           id?: string
-          is_likely_fake?: boolean
+          is_ai_generated?: boolean | null
+          is_likely_fake?: boolean | null
+          is_personal_email?: boolean | null
           lead_company?: string | null
+          lead_domain?: string | null
           lead_email?: string
           lead_message?: string | null
           lead_name?: string | null
+          lead_priority?: string | null
+          lead_surname?: string | null
+          lead_tier?: string | null
+          user_id?: string
+          verdict?: string | null
+          verdict_explanation?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "analyzed_leads_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "customers"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       customers: {
         Row: {
