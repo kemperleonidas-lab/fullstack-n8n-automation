@@ -105,7 +105,7 @@ export default function Billing() {
       const { count } = await supabase
         .from("analyzed_leads")
         .select("*", { count: "exact", head: true })
-        .eq("customer_id", customerData.id)
+        .eq("user_id", user?.id)
         .gte("analyzed_at", firstOfMonth.toISOString());
 
       setLeadsThisMonth(count || 0);

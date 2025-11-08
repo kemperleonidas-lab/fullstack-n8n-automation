@@ -47,11 +47,13 @@ export default function Settings() {
       const now = new Date();
       const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from("analyzed_leads")
         .select("*", { count: "exact", head: true })
-        .eq("customer_id", customerData.id)
+        .eq("user_id", user?.id)
         .gte("analyzed_at", firstOfMonth.toISOString());
+
+      if (countError) throw countError;
 
       setLeadsThisMonth(count || 0);
     } catch (error) {

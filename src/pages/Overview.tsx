@@ -24,7 +24,7 @@ interface Lead {
   is_likely_fake: boolean;
   detection_flags: any;
   analyzed_at: string;
-  customer_id: string;
+  user_id: string;
 }
 
 export default function Overview() {
