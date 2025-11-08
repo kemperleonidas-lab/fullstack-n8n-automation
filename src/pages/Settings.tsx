@@ -62,7 +62,7 @@ export default function Settings() {
   };
 
   const copyWebhookUrl = () => {
-    const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-lead`;
+    const webhookUrl = `http://localhost:5678/webhook/33489027-1b7d-444f-9582-a9773debd807/${user?.id}/lead-validation`;
     navigator.clipboard.writeText(webhookUrl);
     setCopied(true);
     toast.success("Webhook URL copied to clipboard");
@@ -86,7 +86,7 @@ export default function Settings() {
         <CardHeader>
           <CardTitle>Webhook Configuration</CardTitle>
           <CardDescription>
-            Add this webhook to your form submissions to analyze leads in real-time
+            Use this URL in your Typeform, Tally, or any form's webhook settings
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -94,7 +94,7 @@ export default function Settings() {
             <Label>Webhook URL</Label>
             <div className="flex gap-2">
               <Input
-                value={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-lead`}
+                value={`http://localhost:5678/webhook/33489027-1b7d-444f-9582-a9773debd807/${user?.id}/lead-validation`}
                 readOnly
                 className="font-mono text-sm"
               />
@@ -102,6 +102,9 @@ export default function Settings() {
                 {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
+            <p className="text-sm text-muted-foreground">
+              Add this webhook to your form tool (Typeform, Tally, etc.) to automatically analyze all submissions.
+            </p>
           </div>
           <div className="space-y-2">
             <Label>Webhook Secret</Label>
