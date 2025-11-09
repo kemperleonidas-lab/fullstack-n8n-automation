@@ -151,7 +151,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      customers_public: {
+        Row: {
+          monthly_limit: number | null
+          plan_tier: string | null
+          user_id: string | null
+        }
+        Insert: {
+          monthly_limit?: number | null
+          plan_tier?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          monthly_limit?: number | null
+          plan_tier?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
