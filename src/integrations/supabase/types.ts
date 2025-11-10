@@ -45,7 +45,7 @@ export type Database = {
           lead_priority: string | null
           lead_surname: string | null
           lead_tier: string | null
-          user_id: string | null
+          user_id: string
           verdict: string | null
           verdict_explanation: string | null
         }
@@ -79,7 +79,7 @@ export type Database = {
           lead_priority?: string | null
           lead_surname?: string | null
           lead_tier?: string | null
-          user_id?: string | null
+          user_id: string
           verdict?: string | null
           verdict_explanation?: string | null
         }
@@ -113,7 +113,7 @@ export type Database = {
           lead_priority?: string | null
           lead_surname?: string | null
           lead_tier?: string | null
-          user_id?: string | null
+          user_id?: string
           verdict?: string | null
           verdict_explanation?: string | null
         }
