@@ -67,7 +67,7 @@ export type Database = {
           email_score?: number | null
           flag_count?: number | null
           flags?: Json | null
-          id: string
+          id?: string
           is_ai_generated?: boolean | null
           is_likely_fake?: boolean | null
           is_personal_email?: boolean | null
