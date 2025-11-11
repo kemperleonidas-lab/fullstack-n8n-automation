@@ -33,7 +33,38 @@ serve(async (req) => {
     const body = await req.json();
     console.log('📦 Received payload:', JSON.stringify(body, null, 2));
 
-    const { user_id, lead_email, lead_name, lead_surname, lead_company, lead_domain, lead_message } = body;
+    const { 
+      user_id, 
+      lead_email, 
+      lead_name, 
+      lead_surname, 
+      lead_company, 
+      lead_domain, 
+      lead_message,
+      verdict,
+      action,
+      color,
+      lead_tier,
+      lead_priority,
+      verdict_explanation,
+      email_score,
+      domain_age_score,
+      ai_detection_score,
+      confidence_score,
+      domain_age_years,
+      is_ai_generated,
+      ai_confidence,
+      breakdown,
+      analyzed_at,
+      is_likely_fake,
+      flags,
+      flag_count,
+      business_verification_score,
+      domain_age_days,
+      is_personal_email,
+      detection_flags,
+      detailed_explanation
+    } = body;
 
     // Validate required fields
     if (!user_id || !lead_email) {
@@ -73,6 +104,29 @@ serve(async (req) => {
       ...(lead_company && { lead_company }),
       ...(lead_domain && { lead_domain }),
       ...(lead_message && { lead_message }),
+      ...(verdict && { verdict }),
+      ...(action && { action }),
+      ...(color && { color }),
+      ...(lead_tier && { lead_tier }),
+      ...(lead_priority && { lead_priority }),
+      ...(verdict_explanation && { verdict_explanation }),
+      ...(email_score !== undefined && { email_score }),
+      ...(domain_age_score !== undefined && { domain_age_score }),
+      ...(ai_detection_score !== undefined && { ai_detection_score }),
+      ...(confidence_score !== undefined && { confidence_score }),
+      ...(domain_age_years !== undefined && { domain_age_years }),
+      ...(is_ai_generated !== undefined && { is_ai_generated }),
+      ...(ai_confidence !== undefined && { ai_confidence }),
+      ...(breakdown && { breakdown: typeof breakdown === 'string' ? breakdown : JSON.stringify(breakdown) }),
+      ...(analyzed_at && { analyzed_at }),
+      ...(is_likely_fake !== undefined && { is_likely_fake }),
+      ...(flags && { flags }),
+      ...(flag_count !== undefined && { flag_count }),
+      ...(business_verification_score !== undefined && { business_verification_score }),
+      ...(domain_age_days !== undefined && { domain_age_days }),
+      ...(is_personal_email !== undefined && { is_personal_email }),
+      ...(detection_flags && { detection_flags }),
+      ...(detailed_explanation && { detailed_explanation }),
     };
 
     console.log('💾 Inserting lead:', insertData);
