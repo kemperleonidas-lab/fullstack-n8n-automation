@@ -1,1 +1,4 @@
 project_id = "pxgpqgrohwuwsqymmaht"
+
+[functions.ingest-lead]
+verify_jwt = false
