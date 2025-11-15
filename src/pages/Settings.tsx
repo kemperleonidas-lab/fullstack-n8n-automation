@@ -64,7 +64,7 @@ export default function Settings() {
   };
 
   const copyWebhookUrl = () => {
-    const webhookUrl = `https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/${customer?.id}/lead-validation`;
+    const webhookUrl = `https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/${user?.id}/lead-validation`;
     navigator.clipboard.writeText(webhookUrl);
     setCopied(true);
     toast.success("Webhook URL copied to clipboard");
@@ -96,7 +96,7 @@ export default function Settings() {
             <Label>Webhook URL</Label>
             <div className="flex gap-2">
               <Input
-                value={`https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/${customer?.id}/lead-validation`}
+                value={`https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/${user?.id}/lead-validation`}
                 readOnly
                 className="font-mono text-sm"
               />
