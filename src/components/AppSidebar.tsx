@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useSidebarContext } from "@/components/Layout";
 
 const navItems = [
   { title: "Overview", path: "/app", icon: LayoutDashboard },
@@ -16,7 +16,7 @@ const navItems = [
 export function AppSidebar() {
   const location = useLocation();
   const { user, signOut } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed, setCollapsed } = useSidebarContext();
 
   const isActive = (path: string) => location.pathname === path;
 
