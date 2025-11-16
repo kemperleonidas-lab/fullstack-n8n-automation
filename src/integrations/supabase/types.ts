@@ -155,32 +155,33 @@ export type Database = {
         }
         Relationships: []
       }
-    }
-    Views: {
       customers_public: {
         Row: {
-          monthly_limit: number | null
-          plan_tier: string | null
-          user_id: string | null
-          webhook_alerts_enabled: boolean | null
+          monthly_limit: number
+          plan_tier: string
+          user_id: string
+          webhook_alerts_enabled: boolean
           webhook_url: string | null
         }
         Insert: {
-          monthly_limit?: number | null
-          plan_tier?: string | null
-          user_id?: string | null
-          webhook_alerts_enabled?: boolean | null
+          monthly_limit?: number
+          plan_tier?: string
+          user_id: string
+          webhook_alerts_enabled?: boolean
           webhook_url?: string | null
         }
         Update: {
-          monthly_limit?: number | null
-          plan_tier?: string | null
-          user_id?: string | null
-          webhook_alerts_enabled?: boolean | null
+          monthly_limit?: number
+          plan_tier?: string
+          user_id?: string
+          webhook_alerts_enabled?: boolean
           webhook_url?: string | null
         }
         Relationships: []
       }
+    }
+    Views: {
+      [_ in never]: never
     }
     Functions: {
       [_ in never]: never
