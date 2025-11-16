@@ -30,6 +30,7 @@ import {
   Legend
 } from "recharts";
 import { LeadDetailsModal } from "@/components/LeadDetailsModal";
+import { LeadTrendsChart } from "@/components/LeadTrendsChart";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -330,6 +331,9 @@ export default function Overview() {
           }}
         />
       </div>
+
+      {/* Lead Trends Over Time */}
+      <LeadTrendsChart />
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
