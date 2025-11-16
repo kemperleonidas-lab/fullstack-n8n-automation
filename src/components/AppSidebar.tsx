@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 const navItems = [
-  { title: "Overview", path: "/overview", icon: LayoutDashboard },
-  { title: "All Leads", path: "/all-leads", icon: ListChecks },
-  { title: "Settings", path: "/settings", icon: Settings },
-  { title: "Billing", path: "/billing", icon: CreditCard },
+  { title: "Overview", path: "/app", icon: LayoutDashboard },
+  { title: "All Leads", path: "/app/leads", icon: ListChecks },
+  { title: "Settings", path: "/app/settings", icon: Settings },
+  { title: "Billing", path: "/app/billing", icon: CreditCard },
 ];
 
 const bottomNavItems = [
