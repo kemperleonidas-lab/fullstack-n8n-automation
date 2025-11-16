@@ -336,53 +336,7 @@ export default function Overview() {
       <LeadTrendsChart />
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Confidence Distribution - Donut Chart */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="text-xl">Confidence Score Distribution</CardTitle>
-            <p className="text-sm text-muted-foreground">Quality breakdown of your leads</p>
-          </CardHeader>
-          <CardContent>
-            {stats.total === 0 ? (
-              <div className="h-80 flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <BarChart3 className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No leads yet</p>
-                </div>
-              </div>
-            ) : (
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={getConfidenceDistribution()}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={2}
-                      dataKey="value"
-                    >
-                      {getConfidenceDistribution().map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend 
-                      verticalAlign="bottom" 
-                      height={36}
-                      formatter={(value, entry: any) => (
-                        <span className="text-sm text-foreground">{value}: {entry.payload.value}</span>
-                      )}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-1 gap-6">
         {/* Risk Indicators - Horizontal Bar Chart */}
         <Card className="glass-card">
           <CardHeader>
