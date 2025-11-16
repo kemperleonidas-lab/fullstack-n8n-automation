@@ -1,4 +1,4 @@
-import { LayoutDashboard, ListChecks, Settings, CreditCard, BookOpen, HelpCircle, User, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, ListChecks, Settings, CreditCard, User, ChevronLeft } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,10 +12,6 @@ const navItems = [
   { title: "Billing", path: "/app/billing", icon: CreditCard },
 ];
 
-const bottomNavItems = [
-  { title: "Documentation", path: "/docs", icon: BookOpen, external: true },
-  { title: "Help", path: "/help", icon: HelpCircle },
-];
 
 export function AppSidebar() {
   const location = useLocation();
@@ -83,33 +79,6 @@ export function AppSidebar() {
           );
         })}
         
-        <div className="my-4 border-t border-sidebar-border" />
-        
-        {bottomNavItems.map((item) => {
-          const Icon = item.icon;
-          
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noopener noreferrer" : undefined}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
-                "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
-              )}
-            >
-              <Icon className="h-5 w-5 flex-shrink-0" />
-              {!collapsed && <span className="text-sm font-medium">{item.title}</span>}
-              
-              {collapsed && (
-                <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg">
-                  {item.title}
-                </div>
-              )}
-            </Link>
-          );
-        })}
       </nav>
 
       {/* User Profile Section */}
