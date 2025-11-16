@@ -78,20 +78,65 @@ export default function Settings() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const validateWebhookUrl = (url: string): boolean => {
+    if (!url) return false;
+    
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+
+  const testWebhook = async () => {
+    if (!validateWebhookUrl(webhookUrl)) {
+      toast.error("Please enter a valid HTTPS webhook URL");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          test: true,
+          message: "Test webhook from Lead Validation System",
+          timestamp: new Date().toISOString(),
+        }),
+      });
+
+      toast.success("Test webhook sent! Check your webhook receiver.");
+    } catch (error) {
+      console.error("Error testing webhook:", error);
+      toast.error("Failed to send test webhook");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const saveWebhookSettings = async () => {
+    if (webhookAlertsEnabled && !validateWebhookUrl(webhookUrl)) {
+      toast.error("Please enter a valid HTTPS webhook URL");
+      return;
+    }
+
     setSaving(true);
     try {
       const { error } = await supabase
         .from("customers")
         .update({
-          webhook_url: webhookUrl || null,
+          webhook_url: webhookAlertsEnabled ? webhookUrl : null,
           webhook_alerts_enabled: webhookAlertsEnabled,
         })
         .eq("user_id", user?.id);
 
       if (error) throw error;
 
-      toast.success("Webhook alert settings saved");
+      toast.success("Webhook settings saved successfully");
       await fetchCustomerData();
     } catch (error) {
       console.error("Error saving webhook settings:", error);
@@ -183,43 +228,88 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      {customer.plan_tier === "pro" && (
+      {customer.plan_tier === "pro" ? (
         <Card>
           <CardHeader>
-            <CardTitle>Webhook Alerts (Pro)</CardTitle>
+            <CardTitle>Webhook Alerts (Pro Feature Only)</CardTitle>
             <CardDescription>
-              Send real-time alerts to your webhook when leads are analyzed
+              Send <span className="text-primary font-medium">real-time</span> alerts{" "}
+              <span className="text-primary font-medium">when</span> leads need your attention
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Enable Webhook Alerts</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receive POST requests to your webhook URL for each analyzed lead
-                </p>
+                <Label className="text-base">Enable Webhook Alerts</Label>
               </div>
               <Switch
                 checked={webhookAlertsEnabled}
                 onCheckedChange={setWebhookAlertsEnabled}
               />
             </div>
+            
             <div className="space-y-2">
-              <Label>Your Webhook URL</Label>
+              <Label>Webhook URL</Label>
               <Input
                 type="url"
-                placeholder="https://your-webhook-endpoint.com/lead-alerts"
+                placeholder="https://hooks.slack.com/services/..."
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 disabled={!webhookAlertsEnabled}
+                className={webhookAlertsEnabled && webhookUrl && !validateWebhookUrl(webhookUrl) ? "border-destructive" : ""}
               />
-              <p className="text-sm text-muted-foreground">
-                We'll send a POST request with the lead analysis data to this URL
-              </p>
+              <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/50 p-3 rounded-md">
+                <span className="text-primary">ℹ️</span>
+                <p>
+                  We'll send POST requests <span className="text-primary font-medium">to</span> this URL{" "}
+                  <span className="text-primary font-medium">when</span> leads{" "}
+                  <span className="text-primary font-medium">match</span> your alert criteria. Compatible{" "}
+                  <span className="text-primary font-medium">with</span> Slack, Discord, Microsoft Teams, Zapier, Make,{" "}
+                  <span className="text-primary font-medium">and any</span> webhook receiver.
+                </p>
+              </div>
+              {webhookAlertsEnabled && webhookUrl && !validateWebhookUrl(webhookUrl) && (
+                <p className="text-sm text-destructive">
+                  Webhook URL must start with https://
+                </p>
+              )}
             </div>
-            <Button onClick={saveWebhookSettings} disabled={saving}>
-              {saving ? "Saving..." : "Save Webhook Settings"}
-            </Button>
+
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                onClick={testWebhook} 
+                disabled={!webhookAlertsEnabled || saving || !webhookUrl}
+              >
+                Test Webhook
+              </Button>
+              <Button 
+                onClick={saveWebhookSettings} 
+                disabled={saving || (webhookAlertsEnabled && !validateWebhookUrl(webhookUrl))}
+              >
+                {saving ? "Saving..." : "Save Settings"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Webhook Alerts (Pro Feature) 🔒</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              Get real-time alerts when suspicious leads need your attention.
+            </p>
+            <Button className="w-full sm:w-auto">Upgrade to Pro</Button>
+            <div className="space-y-2 pt-4 border-t">
+              <p className="font-medium">Available on Pro plan:</p>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                <li>✓ Real-time Slack/Discord alerts</li>
+                <li>✓ Instant notification on suspicious leads</li>
+                <li>✓ Never miss a lead that needs review</li>
+              </ul>
+            </div>
           </CardContent>
         </Card>
       )}
