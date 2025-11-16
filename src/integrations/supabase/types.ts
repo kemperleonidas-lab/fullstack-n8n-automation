@@ -127,7 +127,9 @@ export type Database = {
           monthly_limit: number
           plan_tier: string
           user_id: string
+          webhook_alerts_enabled: boolean | null
           webhook_secret: string
+          webhook_url: string | null
         }
         Insert: {
           company_name: string
@@ -136,7 +138,9 @@ export type Database = {
           monthly_limit?: number
           plan_tier?: string
           user_id: string
+          webhook_alerts_enabled?: boolean | null
           webhook_secret?: string
+          webhook_url?: string | null
         }
         Update: {
           company_name?: string
@@ -145,7 +149,9 @@ export type Database = {
           monthly_limit?: number
           plan_tier?: string
           user_id?: string
+          webhook_alerts_enabled?: boolean | null
           webhook_secret?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
@@ -156,16 +162,22 @@ export type Database = {
           monthly_limit: number | null
           plan_tier: string | null
           user_id: string | null
+          webhook_alerts_enabled: boolean | null
+          webhook_url: string | null
         }
         Insert: {
           monthly_limit?: number | null
           plan_tier?: string | null
           user_id?: string | null
+          webhook_alerts_enabled?: boolean | null
+          webhook_url?: string | null
         }
         Update: {
           monthly_limit?: number | null
           plan_tier?: string | null
           user_id?: string | null
+          webhook_alerts_enabled?: boolean | null
+          webhook_url?: string | null
         }
         Relationships: []
       }

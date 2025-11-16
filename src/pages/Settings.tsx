@@ -17,6 +17,8 @@ interface Customer {
   plan_tier: string;
   webhook_secret: string;
   monthly_limit: number;
+  webhook_url: string | null;
+  webhook_alerts_enabled: boolean;
 }
 
 export default function Settings() {
@@ -25,6 +27,9 @@ export default function Settings() {
   const [leadsThisMonth, setLeadsThisMonth] = useState(0);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [webhookUrl, setWebhookUrl] = useState("");
+  const [webhookAlertsEnabled, setWebhookAlertsEnabled] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -43,6 +48,8 @@ export default function Settings() {
       if (customerError) throw customerError;
 
       setCustomer(customerData);
+      setWebhookUrl(customerData.webhook_url || "");
+      setWebhookAlertsEnabled(customerData.webhook_alerts_enabled || false);
 
       const now = new Date();
       const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -69,6 +76,29 @@ export default function Settings() {
     setCopied(true);
     toast.success("Webhook URL copied to clipboard");
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const saveWebhookSettings = async () => {
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("customers")
+        .update({
+          webhook_url: webhookUrl || null,
+          webhook_alerts_enabled: webhookAlertsEnabled,
+        })
+        .eq("user_id", user?.id);
+
+      if (error) throw error;
+
+      toast.success("Webhook alert settings saved");
+      await fetchCustomerData();
+    } catch (error) {
+      console.error("Error saving webhook settings:", error);
+      toast.error("Failed to save webhook settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading || !customer) {
@@ -153,30 +183,46 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Alert Preferences</CardTitle>
-          <CardDescription>Configure notifications for suspicious leads</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Email Alerts</Label>
+      {customer.plan_tier === "pro" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Webhook Alerts (Pro)</CardTitle>
+            <CardDescription>
+              Send real-time alerts to your webhook when leads are analyzed
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label>Enable Webhook Alerts</Label>
+                <p className="text-sm text-muted-foreground">
+                  Receive POST requests to your webhook URL for each analyzed lead
+                </p>
+              </div>
+              <Switch
+                checked={webhookAlertsEnabled}
+                onCheckedChange={setWebhookAlertsEnabled}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Your Webhook URL</Label>
+              <Input
+                type="url"
+                placeholder="https://your-webhook-endpoint.com/lead-alerts"
+                value={webhookUrl}
+                onChange={(e) => setWebhookUrl(e.target.value)}
+                disabled={!webhookAlertsEnabled}
+              />
               <p className="text-sm text-muted-foreground">
-                Receive email when a suspicious lead is detected
+                We'll send a POST request with the lead analysis data to this URL
               </p>
             </div>
-            <Switch />
-          </div>
-          <div className="space-y-2">
-            <Label>Alert Threshold</Label>
-            <Input type="number" placeholder="30" min="0" max="100" />
-            <p className="text-sm text-muted-foreground">
-              Get alerted when confidence score is below this percentage
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+            <Button onClick={saveWebhookSettings} disabled={saving}>
+              {saving ? "Saving..." : "Save Webhook Settings"}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
