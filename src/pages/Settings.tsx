@@ -103,16 +103,27 @@ export default function Settings() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          test: true,
-          message: "Test webhook from Lead Validation System",
-          timestamp: new Date().toISOString(),
+          text: "✅ Test Alert from SLF",
+          blocks: [
+            {
+              type: "section",
+              text: {
+                type: "mrkdwn",
+                text: "*✅ Webhook Connected Successfully!*\n\nThis is a test alert from your lead validation system. You'll receive notifications here when leads need your attention."
+              }
+            }
+          ]
         }),
       });
 
-      toast.success("Test webhook sent! Check your webhook receiver.");
+      if (response.ok) {
+        toast.success("Test alert sent! Check your webhook destination.");
+      } else {
+        toast.error("Failed to send test alert. Please check your webhook URL.");
+      }
     } catch (error) {
       console.error("Error testing webhook:", error);
-      toast.error("Failed to send test webhook");
+      toast.error("Could not connect to webhook. Please verify the URL is correct.");
     } finally {
       setSaving(false);
     }
