@@ -1001,24 +1001,13 @@ export default function LandingPage() {
                             >
                               <div className="font-bold text-sm">{plan.name}</div>
                               <div className="text-xs font-semibold mt-1">
-                                {isAnnual ? plan.annual : plan.price}
+                                {plan.basePrice}
                               </div>
                             </motion.button>
                           </div>
                         ))}
                       </div>
                       
-                      {/* Warning for insufficient plan */}
-                      {!isPlanSufficient && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800"
-                        >
-                          <span className="font-semibold">⚠️ This plan only includes {planCosts[selectedPlan].limit.toLocaleString()} leads/month.</span> You need <span className="font-bold">{correctPlan.charAt(0).toUpperCase() + correctPlan.slice(1)}</span> for {leads.toLocaleString()} leads/month.
-                        </motion.div>
-                      )}
-
                       {/* Custom pricing note */}
                       {showCustomPricingNote && (
                         <motion.div
@@ -1030,14 +1019,11 @@ export default function LandingPage() {
                         </motion.div>
                       )}
 
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          checked={isAnnual}
-                          onCheckedChange={setIsAnnual}
-                        />
-                        <label className="text-sm text-gray-600">
-                          Annual billing (Save 20%)
-                        </label>
+                      {/* Pricing Info */}
+                      <div className="text-center mt-4 text-sm text-gray-600">
+                        <p>
+                          {selectedPlan === "starter" ? "Starter: $9-$25/mo" : "Pro: $21-$29/mo"} based on lead volume
+                        </p>
                       </div>
                     </div>
 
@@ -1063,7 +1049,7 @@ export default function LandingPage() {
                       </motion.div>
 
                       <motion.div 
-                        key={`${selectedPlan}-${isAnnual}`}
+                        key={`${selectedPlan}-${leads}`}
                         initial={{ scale: 0.95, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ duration: 0.3 }}
@@ -1071,7 +1057,7 @@ export default function LandingPage() {
                       >
                         <div className="text-xs text-gray-600 mb-1 font-medium">With SLF</div>
                         <motion.div 
-                          key={`cost-${selectedPlan}-${isAnnual}`}
+                          key={`cost-${selectedPlan}-${leads}`}
                           initial={{ scale: 1.2 }}
                           animate={{ scale: 1 }}
                           className="text-4xl font-bold text-emerald-600 mb-1"
@@ -1104,31 +1090,18 @@ export default function LandingPage() {
 
                     {/* Step 4: Enhanced CTA */}
                     <div className="pt-4 text-center space-y-3">
-                      {isPlanSufficient ? (
-                        <>
-                          <Link to="/signup" className="w-full block">
-                            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
-                                Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
-                              </Button>
-                          </motion.div>
-                          </Link>
-                          {/* DEMO FEATURE - HIDDEN FOR MVP
-                          <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
-                            → Try live demo with your own leads
-                          </Link>
-                          */}
-                        </>
-                      ) : (
+                      <Link to="/signup" className="w-full block">
                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                          <Button 
-                            onClick={() => setSelectedPlan(correctPlan)}
-                            className="w-full bg-amber-600 hover:bg-amber-700 text-white px-8 py-4 text-lg"
-                          >
-                            Select {correctPlan.charAt(0).toUpperCase() + correctPlan.slice(1)} Plan
+                          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
+                            Start Free Trial — Save ${Math.round(netSavings).toLocaleString()}+ This Month
                           </Button>
                         </motion.div>
-                      )}
+                      </Link>
+                      {/* DEMO FEATURE - HIDDEN FOR MVP
+                      <Link to="/demo" className="text-blue-600 hover:underline text-sm block">
+                        → Try live demo with your own leads
+                      </Link>
+                      */}
                     </div>
                   </div>
                 </CardContent>
