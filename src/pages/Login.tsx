@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { Github, Eye, EyeOff } from "lucide-react";
+import { Github, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
@@ -46,6 +46,17 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-md">
+        {/* Back to Home Button */}
+        <div className="mb-6">
+          <Link 
+            to="/" 
+            className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to home
+          </Link>
+        </div>
+
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900 mb-2">Sign in to your account</h1>
           <p className="text-sm text-gray-600">
@@ -103,7 +114,9 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 bg-white border-gray-300 rounded-lg"
+              autoComplete="email"
+              disabled={isLoading}
+              className="h-11 bg-white border-gray-300 rounded-lg pointer-events-auto"
             />
           </div>
 
@@ -118,7 +131,9 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-11 bg-white border-gray-300 rounded-lg pr-10"
+                autoComplete="current-password"
+                disabled={isLoading}
+                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto"
               />
               <button
                 type="button"
