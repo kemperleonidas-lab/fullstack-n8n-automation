@@ -121,33 +121,42 @@ export type Database = {
       }
       customers: {
         Row: {
+          billing_cycle: string | null
           company_name: string
           created_at: string
+          current_price: number | null
           id: string
           monthly_limit: number
           plan_tier: string
+          selected_lead_limit: number | null
           user_id: string
           webhook_alerts_enabled: boolean | null
           webhook_secret: string
           webhook_url: string | null
         }
         Insert: {
+          billing_cycle?: string | null
           company_name: string
           created_at?: string
+          current_price?: number | null
           id?: string
           monthly_limit?: number
           plan_tier?: string
+          selected_lead_limit?: number | null
           user_id: string
           webhook_alerts_enabled?: boolean | null
           webhook_secret?: string
           webhook_url?: string | null
         }
         Update: {
+          billing_cycle?: string | null
           company_name?: string
           created_at?: string
+          current_price?: number | null
           id?: string
           monthly_limit?: number
           plan_tier?: string
+          selected_lead_limit?: number | null
           user_id?: string
           webhook_alerts_enabled?: boolean | null
           webhook_secret?: string

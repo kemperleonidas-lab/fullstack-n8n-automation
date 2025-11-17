@@ -53,8 +53,9 @@ export default function LandingPage() {
   const [leadsPerMonth, setLeadsPerMonth] = useState("500");
   const [fakePercent, setFakePercent] = useState("18");
   const [sdrCost, setSdrCost] = useState("35");
-  const [selectedPlan, setSelectedPlan] = useState<"starter" | "pro" | "premium">("pro");
-  const [isAnnual, setIsAnnual] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<"starter" | "pro">("pro");
+  const [starterLeadLimit, setStarterLeadLimit] = useState(500);
+  const [proLeadLimit, setProLeadLimit] = useState(2000);
   
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 150]);
@@ -119,33 +120,56 @@ export default function LandingPage() {
   const hoursSaved = Math.round((leads * fakePercentNum / 100) * 0.25);
   
   const planCosts = {
-    starter: { monthly: 29, annual: 279, limit: 500 },
-    pro: { monthly: 99, annual: 950, limit: 2500 },
-    premium: { monthly: 249, annual: 2390, limit: 10000 },
+    starter: {
+      500: 9,
+      1000: 11,
+      2000: 16,
+      3000: 19,
+      4000: 22,
+      5000: 25
+    },
+    pro: {
+      2000: 21,
+      3000: 24,
+      4000: 27,
+      5000: 29
+    }
   };
 
   // Determine correct plan based on lead volume
-  const getCorrectPlan = (leadCount: number): "starter" | "pro" | "premium" => {
+  const getCorrectPlan = (leadCount: number): "starter" | "pro" => {
     if (leadCount <= 500) return "starter";
-    if (leadCount <= 2500) return "pro";
-    return "premium";
+    return "pro";
+  };
+
+  // Get the appropriate tier price based on leads
+  const getPlanPrice = (plan: "starter" | "pro", leadCount: number): number => {
+    if (plan === "starter") {
+      if (leadCount <= 500) return 9;
+      if (leadCount <= 1000) return 11;
+      if (leadCount <= 2000) return 16;
+      if (leadCount <= 3000) return 19;
+      if (leadCount <= 4000) return 22;
+      return 25;
+    } else {
+      if (leadCount <= 2000) return 21;
+      if (leadCount <= 3000) return 24;
+      if (leadCount <= 4000) return 27;
+      return 29;
+    }
   };
 
   const correctPlan = getCorrectPlan(leads);
-  const isPlanSufficient = planCosts[selectedPlan].limit >= leads;
-  const showCustomPricingNote = leads > 10000;
+  const planCost = getPlanPrice(selectedPlan, leads);
+  const showCustomPricingNote = leads > 5000;
 
   // Auto-select correct plan when leads change
   useEffect(() => {
     setSelectedPlan(correctPlan);
   }, [leads]);
-  
-  const planCost = isAnnual 
-    ? planCosts[selectedPlan].annual / 12
-    : planCosts[selectedPlan].monthly;
     
-  const netSavings = isPlanSufficient ? monthlyWaste - planCost : 0;
-  const roi = isPlanSufficient && monthlyWaste > 0 ? monthlyWaste / planCost : 0;
+  const netSavings = monthlyWaste - planCost;
+  const roi = monthlyWaste > 0 ? monthlyWaste / planCost : 0;
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -956,9 +980,8 @@ export default function LandingPage() {
                       <h3 className="text-lg font-semibold mb-3 text-gray-900">Choose your plan</h3>
                       <div className="flex gap-3 mb-4">
                         {[
-                          { id: "starter" as const, name: "Starter", price: "$29/mo", annual: "$23/mo", limit: 500 },
-                          { id: "pro" as const, name: "Pro", price: "$99/mo", annual: "$79/mo", popular: true, limit: 2500 },
-                          { id: "premium" as const, name: "Premium", price: "$249/mo", annual: "$199/mo", limit: 10000 },
+                          { id: "starter" as const, name: "Starter", basePrice: "$9/mo", baseLimit: 500 },
+                          { id: "pro" as const, name: "Pro", basePrice: "$21/mo", popular: true, baseLimit: 2000 },
                         ].map((plan) => (
                           <div key={plan.id} className="flex-1 relative">
                             {plan.popular && (
