@@ -116,7 +116,7 @@ export default function Login() {
               required
               autoComplete="email"
               disabled={isLoading}
-              className="h-11 bg-white border-gray-300 rounded-lg pointer-events-auto"
+              className="h-11 bg-white border-gray-300 rounded-lg pointer-events-auto text-gray-900"
             />
           </div>
 
@@ -133,7 +133,7 @@ export default function Login() {
                 required
                 autoComplete="current-password"
                 disabled={isLoading}
-                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto"
+                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto text-gray-900"
               />
               <button
                 type="button"

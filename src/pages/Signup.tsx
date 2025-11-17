@@ -125,7 +125,7 @@ export default function Signup() {
               required
               autoComplete="email"
               disabled={isLoading}
-              className="h-11 bg-white border-gray-300 rounded-lg pointer-events-auto"
+              className="h-11 bg-white border-gray-300 rounded-lg pointer-events-auto text-gray-900"
             />
           </div>
 
@@ -143,7 +143,7 @@ export default function Signup() {
                 minLength={6}
                 autoComplete="new-password"
                 disabled={isLoading}
-                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto"
+                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto text-gray-900"
               />
               <button
                 type="button"
@@ -169,7 +169,7 @@ export default function Signup() {
                 minLength={6}
                 autoComplete="new-password"
                 disabled={isLoading}
-                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto"
+                className="h-11 bg-white border-gray-300 rounded-lg pr-10 pointer-events-auto text-gray-900"
               />
               <button
                 type="button"
