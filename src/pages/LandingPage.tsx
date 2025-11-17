@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "react-router-dom";
 import { Check, Shield, Mail, Bot, TrendingDown, Gauge, ArrowRight, Sparkles, Brain, ShieldCheck, DollarSign, BarChart3, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
 import { useRef } from "react";
 import { LeadPreviewCard } from "@/components/LeadPreviewCard";
+import { PRICING, STARTER_FEATURES, PRO_FEATURES } from "@/lib/pricing";
 
 const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -1135,71 +1136,171 @@ export default function LandingPage() {
       {/* Pricing */}
       <section id="pricing" className="bg-muted/30 py-24">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             <AnimatedSection>
-              <h2 className="text-4xl md:text-5xl font-bold text-center mb-16" style={{ letterSpacing: "-0.02em" }}>
-                Simple, Transparent Pricing
-              </h2>
+              <div className="text-center mb-16">
+                <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ letterSpacing: "-0.02em" }}>
+                  Choose Your Plan
+                </h2>
+                <p className="text-xl text-muted-foreground">
+                  Start protecting your leads today
+                </p>
+              </div>
             </AnimatedSection>
             
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  name: "Starter",
-                  price: "$49",
-                  features: ["500 leads/month", "Email validation", "Basic AI detection", "Dashboard access"],
-                  popular: false,
-                },
-                {
-                  name: "Pro",
-                  price: "$149",
-                  features: ["2,500 leads/month", "Advanced AI detection", "Domain age checks", "Priority support", "API access"],
-                  popular: true,
-                },
-                {
-                  name: "Enterprise",
-                  price: "Custom",
-                  features: ["Unlimited leads", "Custom integrations", "Dedicated support", "SLA guarantees", "Custom models"],
-                  popular: false,
-                },
-              ].map((plan, i) => (
-                <AnimatedSection key={i} delay={i * 0.1}>
-                  <motion.div whileHover={{ y: -8, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.15)" }}>
-                    <Card className={`relative h-full ${plan.popular ? "border-primary border-2" : ""}`}>
-                      {plan.popular && (
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-4 py-1.5 rounded-full font-semibold z-10">
-                          Most Popular
+            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+              {/* Starter Plan */}
+              <AnimatedSection delay={0.1}>
+                <motion.div 
+                  whileHover={{ y: -4, boxShadow: "0 20px 40px -10px rgba(0,0,0,0.2)" }}
+                  className="h-full"
+                >
+                  <Card className="h-full flex flex-col" style={{ backgroundColor: '#141414' }}>
+                    <CardContent className="pt-8 pb-8 flex flex-col flex-1">
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-bold mb-2">Starter</h3>
+                        <p className="text-muted-foreground mb-6">Perfect for small businesses</p>
+                        
+                        <motion.div
+                          key={starterLeadLimit}
+                          initial={{ scale: 0.95, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.3 }}
+                          className="mb-6"
+                        >
+                          <div className="text-5xl font-bold mb-2">
+                            ${PRICING.starter[starterLeadLimit as keyof typeof PRICING.starter]}
+                          </div>
+                          <div className="text-muted-foreground">per month</div>
+                        </motion.div>
+
+                        <div className="mb-6">
+                          <label className="text-sm text-muted-foreground mb-2 block">
+                            {starterLeadLimit.toLocaleString()} leads/month included
+                          </label>
+                          <Select
+                            value={starterLeadLimit.toString()}
+                            onValueChange={(value) => setStarterLeadLimit(Number(value) as 500 | 1000 | 2000 | 3000 | 4000 | 5000)}
+                          >
+                            <SelectTrigger className="bg-background/50 border-border">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-popover border-border">
+                              {Object.entries(PRICING.starter).map(([leads, price]) => (
+                                <SelectItem key={leads} value={leads}>
+                                  {Number(leads).toLocaleString()} leads - ${price}/mo
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
-                      )}
-                      <CardContent className="pt-8 pb-8">
-                        <h3 className="text-xl font-bold mb-3">{plan.name}</h3>
-                        <div className="text-4xl font-bold mb-6" style={{ letterSpacing: "-0.02em" }}>
-                          {plan.price}
-                          {plan.price !== "Custom" && <span className="text-base font-normal text-muted-foreground">/mo</span>}
+
+                        <div className="border-t border-border pt-6 mb-6">
+                          <ul className="space-y-3">
+                            {STARTER_FEATURES.map((feature, index) => (
+                              <li key={index} className="flex items-start gap-3">
+                                <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <span className="text-sm">{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        <ul className="space-y-4 mb-8">
-                          {plan.features.map((feature, j) => (
-                            <li key={j} className="flex items-center gap-3 text-sm">
-                              <Check className="h-4 w-4 text-success flex-shrink-0" />
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <Link to="/signup" className="w-full block">
-                          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                            <Button 
-                              variant={plan.popular ? "default" : "outline"} 
-                              className="w-full"
-                            >
-                              Get Started
-                            </Button>
-                          </motion.div>
-                        </Link>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                </AnimatedSection>
-              ))}
+                      </div>
+
+                      <Link to="/signup" className="w-full block mt-auto">
+                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                          <Button className="w-full bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90">
+                            Get Started →
+                          </Button>
+                        </motion.div>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatedSection>
+
+              {/* Pro Plan */}
+              <AnimatedSection delay={0.2}>
+                <motion.div 
+                  whileHover={{ y: -4, boxShadow: "0 0 60px rgba(139, 92, 246, 0.3)" }}
+                  className="h-full md:scale-105"
+                >
+                  <Card 
+                    className="h-full flex flex-col relative" 
+                    style={{ 
+                      backgroundColor: '#141414',
+                      border: '2px solid rgba(139, 92, 246, 0.3)',
+                      boxShadow: '0 0 40px rgba(139, 92, 246, 0.15)'
+                    }}
+                  >
+                    <div className="absolute -top-3 right-4">
+                      <span className="bg-gradient-to-r from-primary to-purple-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                        ⭐ Popular
+                      </span>
+                    </div>
+
+                    <CardContent className="pt-8 pb-8 flex flex-col flex-1">
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-bold mb-2">Pro</h3>
+                        <p className="text-muted-foreground mb-6">For growing teams</p>
+                        
+                        <motion.div
+                          key={proLeadLimit}
+                          initial={{ scale: 0.95, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.3 }}
+                          className="mb-6"
+                        >
+                          <div className="text-5xl font-bold mb-2">
+                            ${PRICING.pro[proLeadLimit as keyof typeof PRICING.pro]}
+                          </div>
+                          <div className="text-muted-foreground">per month</div>
+                        </motion.div>
+
+                        <div className="mb-6">
+                          <label className="text-sm text-muted-foreground mb-2 block">
+                            {proLeadLimit.toLocaleString()} leads/month included
+                          </label>
+                          <Select
+                            value={proLeadLimit.toString()}
+                            onValueChange={(value) => setProLeadLimit(Number(value) as 2000 | 3000 | 4000 | 5000)}
+                          >
+                            <SelectTrigger className="bg-background/50 border-border">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-popover border-border">
+                              {Object.entries(PRICING.pro).map(([leads, price]) => (
+                                <SelectItem key={leads} value={leads}>
+                                  {Number(leads).toLocaleString()} leads - ${price}/mo
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="border-t border-border pt-6 mb-6">
+                          <ul className="space-y-3">
+                            {PRO_FEATURES.map((feature, index) => (
+                              <li key={index} className="flex items-start gap-3">
+                                <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <span className="text-sm">{feature}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <Link to="/signup" className="w-full block mt-auto">
+                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                          <Button className="w-full bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90">
+                            Get Started →
+                          </Button>
+                        </motion.div>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatedSection>
             </div>
           </div>
         </div>
