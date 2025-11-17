@@ -5,14 +5,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { toast } from "sonner";
+import { PRICING, STARTER_FEATURES, PRO_FEATURES, getPrice, type PlanTier, type StarterLeadLimit, type ProLeadLimit } from "@/lib/pricing";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { motion } from "framer-motion";
 
 // TODO: Replace with actual Stripe price IDs once products are created
 const STRIPE_PRICES = {
-  starter: "price_starter_placeholder", // $29/mo
-  pro: "price_pro_placeholder",         // $99/mo
-  premium: "price_premium_placeholder", // $249/mo
+  starter: "price_starter_placeholder",
+  pro: "price_pro_placeholder",
 };
 
 interface Customer {
@@ -20,66 +22,17 @@ interface Customer {
   company_name: string;
   plan_tier: string;
   monthly_limit: number;
+  selected_lead_limit?: number;
+  current_price?: number;
 }
-
-const plans = [
-  {
-    name: "Starter",
-    price: "$29",
-    limit: 500,
-    popular: false,
-    features: [
-      "500 leads/month",
-      "Form integration",
-      "Email validation",
-      "Domain age verification",
-      "AI text detection",
-      "Dashboard access",
-      "7-day lead history",
-      "Email support"
-    ],
-  },
-  {
-    name: "Pro",
-    price: "$99",
-    limit: 2500,
-    popular: true,
-    features: [
-      "Everything in Starter, plus:",
-      "2,500 leads/month",
-      "Webhook alerts",
-      "API access",
-      "Business-domain matching",
-      "Form time tracking",
-      "Detailed AI reasoning",
-      "Export to CSV",
-      "30-day lead history",
-      "Priority support"
-    ],
-  },
-  {
-    name: "Premium",
-    price: "$249",
-    limit: 10000,
-    popular: false,
-    features: [
-      "Everything in Pro, plus:",
-      "10,000 leads/month",
-      "Custom confidence thresholds",
-      "Automated actions",
-      "90-day lead history",
-      "3 team members",
-      "White-label reports",
-      "Monthly consultation call"
-    ],
-  },
-];
 
 export default function Billing() {
   const { user } = useAuth();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [leadsThisMonth, setLeadsThisMonth] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [starterLeadLimit, setStarterLeadLimit] = useState<StarterLeadLimit>(500);
+  const [proLeadLimit, setProLeadLimit] = useState<ProLeadLimit>(2000);
 
   useEffect(() => {
     if (user) {
@@ -161,138 +114,241 @@ export default function Billing() {
   };
 
   if (loading || !customer) {
-    return <div>Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-background/80 p-8">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
   const usagePercentage = (leadsThisMonth / customer.monthly_limit) * 100;
-  const overageLeads = Math.max(0, leadsThisMonth - customer.monthly_limit);
-  const overageCharge = overageLeads * 0.05;
+  const currentPlanName = customer.plan_tier.toLowerCase() as PlanTier;
+  const isStarter = currentPlanName === 'starter';
+  const isPro = currentPlanName === 'pro';
+
+  // Get next billing date (approximate - 30 days from now)
+  const nextBillingDate = new Date();
+  nextBillingDate.setDate(nextBillingDate.getDate() + 30);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Billing</h1>
-        <p className="text-muted-foreground mt-1">Manage your subscription and payment methods</p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background/80 p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Current Plan Section */}
+        <Card className="border-border/50 backdrop-blur" style={{ backgroundColor: '#141414' }}>
           <CardHeader>
-            <CardTitle>Current Plan</CardTitle>
-            <CardDescription>Your active subscription</CardDescription>
+            <CardTitle className="text-2xl">Current Plan</CardTitle>
+            <CardDescription>Manage your subscription and billing</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
+          <CardContent className="space-y-6">
+            <div className="flex items-start justify-between">
               <div>
-                <p className="text-2xl font-bold text-primary">
-                  {customer.plan_tier.charAt(0).toUpperCase() + customer.plan_tier.slice(1)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {customer.monthly_limit} leads per month
+                <div className="flex items-center gap-2 mb-2">
+                  <h3 className="text-xl font-semibold capitalize">{customer.plan_tier} Plan</h3>
+                  <Badge variant="secondary">Current</Badge>
+                </div>
+                <p className="text-muted-foreground">
+                  {customer.monthly_limit.toLocaleString()} leads/month
                 </p>
               </div>
-              <Badge variant="outline" className="bg-success/10 text-success">
-                Active
-              </Badge>
+              <div className="text-right">
+                <div className="text-3xl font-bold">${customer.current_price || 0}</div>
+                <p className="text-sm text-muted-foreground">per month</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Next billing: {nextBillingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </p>
+              </div>
             </div>
+
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Usage this month</span>
                 <span className="font-medium">
-                  {leadsThisMonth} / {customer.monthly_limit}
+                  {leadsThisMonth.toLocaleString()} / {customer.monthly_limit.toLocaleString()} leads
                 </span>
               </div>
               <Progress value={usagePercentage} className="h-2" />
             </div>
-            {overageLeads > 0 && (
-              <div className="rounded-lg bg-warning/10 border border-warning/20 p-3">
-                <p className="text-sm font-medium text-warning">Overage charges</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {overageLeads} extra leads × $0.05 = ${overageCharge.toFixed(2)}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Payment Method</CardTitle>
-            <CardDescription>Manage your billing information</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-16 items-center justify-center rounded border bg-muted">
-                <span className="text-xs font-semibold">VISA</span>
-              </div>
-              <div>
-                <p className="text-sm font-medium">•••• 4242</p>
-                <p className="text-sm text-muted-foreground">Expires 12/25</p>
-              </div>
+            <div className="flex gap-3 pt-4 border-t border-border/50">
+              <Button
+                onClick={handleManageSubscription}
+                variant="outline"
+                className="w-full"
+              >
+                Manage Subscription
+              </Button>
             </div>
-            <Button variant="outline" className="w-full" onClick={handleManageSubscription}>
-              Manage Subscription
-            </Button>
           </CardContent>
         </Card>
-      </div>
 
-      <div>
-        <h2 className="text-2xl font-bold mb-4">Available Plans</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {plans.map((plan) => {
-            const isCurrentPlan = plan.name.toLowerCase() === customer.plan_tier;
-            return (
-              <Card key={plan.name} className={isCurrentPlan ? "border-primary" : ""}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle>{plan.name}</CardTitle>
-                    <div className="flex gap-2">
-                      {plan.popular && (
-                        <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20">
-                          Most Popular
-                        </Badge>
-                      )}
-                      {isCurrentPlan && (
-                        <Badge variant="outline" className="bg-primary/10 text-primary">
-                          Current
-                        </Badge>
-                      )}
-                    </div>
+        {/* Available Plans Section */}
+        <div>
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold mb-2">Available Plans</h2>
+            <p className="text-muted-foreground">Choose the plan that fits your needs</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* Starter Plan */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card 
+                className={`relative border-border/50 backdrop-blur transition-all ${
+                  isStarter ? 'ring-2 ring-primary' : ''
+                }`}
+                style={{ backgroundColor: '#141414', borderRadius: '16px' }}
+              >
+                {isStarter && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <Badge className="bg-primary">Your Plan</Badge>
                   </div>
-                  <div className="mt-4">
-                    <span className="text-3xl font-bold text-primary">{plan.price}</span>
-                    {plan.price !== "Custom" && (
-                      <span className="text-muted-foreground">/month</span>
-                    )}
+                )}
+                
+                <CardHeader className="text-center pb-6">
+                  <CardTitle className="text-2xl mb-2">Starter</CardTitle>
+                  <CardDescription>Perfect for small businesses</CardDescription>
+                  
+                  <motion.div 
+                    key={starterLeadLimit}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="space-y-2 pt-4"
+                  >
+                    <div className="text-5xl font-bold">${getPrice('starter', starterLeadLimit)}</div>
+                    <p className="text-muted-foreground text-sm">per month</p>
+                  </motion.div>
+
+                  <div className="pt-4">
+                    <Select
+                      value={starterLeadLimit.toString()}
+                      onValueChange={(value) => setStarterLeadLimit(parseInt(value) as StarterLeadLimit)}
+                    >
+                      <SelectTrigger className="w-full bg-background/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(PRICING.starter).map(([leads, price]) => (
+                          <SelectItem key={leads} value={leads}>
+                            {parseInt(leads).toLocaleString()} leads/month - ${price}/mo
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm">
-                        <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
+
+                <CardContent className="space-y-6">
+                  <div className="border-t border-border/50 pt-6">
+                    <ul className="space-y-3">
+                      {STARTER_FEATURES.map((feature, index) => (
+                        <li key={index} className="flex items-start gap-2">
+                          <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                          <span className="text-sm">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
                   <Button
+                    onClick={() => handleUpgrade('starter', STRIPE_PRICES.starter)}
+                    disabled={isStarter}
                     className="w-full"
-                    variant={isCurrentPlan ? "outline" : "default"}
-                    disabled={isCurrentPlan}
-                    onClick={() => {
-                      const priceId = plan.name === "Starter" ? STRIPE_PRICES.starter :
-                                      plan.name === "Pro" ? STRIPE_PRICES.pro :
-                                      STRIPE_PRICES.premium;
-                      handleUpgrade(plan.name, priceId);
-                    }}
+                    variant="outline"
                   >
-                    {isCurrentPlan ? "Current Plan" : "Upgrade"}
+                    {isStarter ? 'Current Plan' : 'Get Started →'}
                   </Button>
                 </CardContent>
               </Card>
-            );
-          })}
+            </motion.div>
+
+            {/* Pro Plan */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="md:scale-105"
+            >
+              <Card 
+                className={`relative backdrop-blur transition-all ${
+                  isPro ? 'ring-2 ring-primary' : 'border-primary/50'
+                }`}
+                style={{ 
+                  backgroundColor: '#141414', 
+                  borderRadius: '16px',
+                  boxShadow: '0 0 40px rgba(168, 85, 247, 0.15)'
+                }}
+              >
+                <div className="absolute -top-3 right-6">
+                  <Badge className="bg-primary">⭐ Popular</Badge>
+                </div>
+
+                {isPro && (
+                  <div className="absolute -top-3 left-6">
+                    <Badge className="bg-accent">Your Plan</Badge>
+                  </div>
+                )}
+                
+                <CardHeader className="text-center pb-6">
+                  <CardTitle className="text-2xl mb-2">Pro</CardTitle>
+                  <CardDescription>For growing teams</CardDescription>
+                  
+                  <motion.div 
+                    key={proLeadLimit}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="space-y-2 pt-4"
+                  >
+                    <div className="text-5xl font-bold">${getPrice('pro', proLeadLimit)}</div>
+                    <p className="text-muted-foreground text-sm">per month</p>
+                  </motion.div>
+
+                  <div className="pt-4">
+                    <Select
+                      value={proLeadLimit.toString()}
+                      onValueChange={(value) => setProLeadLimit(parseInt(value) as ProLeadLimit)}
+                    >
+                      <SelectTrigger className="w-full bg-background/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(PRICING.pro).map(([leads, price]) => (
+                          <SelectItem key={leads} value={leads}>
+                            {parseInt(leads).toLocaleString()} leads/month - ${price}/mo
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-6">
+                  <div className="border-t border-border/50 pt-6">
+                    <ul className="space-y-3">
+                      {PRO_FEATURES.map((feature, index) => (
+                        <li key={index} className="flex items-start gap-2">
+                          <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                          <span className="text-sm">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Button
+                    onClick={() => handleUpgrade('pro', STRIPE_PRICES.pro)}
+                    disabled={isPro}
+                    className="w-full"
+                  >
+                    {isPro ? 'Current Plan' : 'Get Started →'}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
         </div>
       </div>
     </div>
