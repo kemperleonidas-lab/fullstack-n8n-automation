@@ -47,48 +47,48 @@ export function StatCard({ title, value, icon: Icon, trend, variant = "primary",
 
   return (
     <Card className={cn(
-      "relative overflow-hidden border-l-4 group cursor-default animate-fade-in",
+      "relative overflow-hidden border-l-4 group cursor-default",
       config.borderColor,
-      config.glowColor
+      "bg-card-elevated border-white/10"
     )}>
-      <div className="p-6">
+      <div className="p-8">
         {/* Icon */}
-        <div className={cn("inline-flex p-3 rounded-xl mb-4", config.iconBg)}>
-          <Icon className={cn("h-6 w-6", config.iconColor)} />
+        <div className={cn("inline-flex p-3 rounded-xl mb-6", config.iconBg)}>
+          <Icon className={cn("h-7 w-7", config.iconColor)} />
         </div>
 
         {/* Value */}
-        <div className={cn("text-4xl font-bold mb-2 tabular-nums", config.iconColor)}>
+        <div className={cn("text-5xl font-bold mb-3 tabular-nums", config.iconColor)}>
           {value}
         </div>
 
         {/* Title */}
-        <p className="text-sm font-medium text-muted-foreground mb-1">
+        <p className="text-base font-semibold text-foreground mb-1">
           {title}
         </p>
 
         {/* Subtitle */}
         {subtitle && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {subtitle}
           </p>
         )}
 
         {/* Trend */}
         {trend && (
-          <div className="flex items-center gap-1 mt-3 pt-3 border-t border-border">
+          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/10">
             {trend.isPositive ? (
-              <TrendingUp className="h-3 w-3 text-success" />
+              <TrendingUp className="h-4 w-4 text-success" />
             ) : (
-              <TrendingDown className="h-3 w-3 text-danger" />
+              <TrendingDown className="h-4 w-4 text-danger" />
             )}
             <span className={cn(
-              "text-xs font-medium",
+              "text-sm font-semibold",
               trend.isPositive ? "text-success" : "text-danger"
             )}>
               {trend.isPositive ? "+" : ""}{trend.value}%
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {trend.label || "from last week"}
             </span>
           </div>
@@ -97,7 +97,7 @@ export function StatCard({ title, value, icon: Icon, trend, variant = "primary",
 
       {/* Hover glow effect */}
       <div className={cn(
-        "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none",
+        "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
         "bg-gradient-to-br from-transparent via-transparent",
         variant === "success" && "to-success/5",
         variant === "warning" && "to-warning/5",

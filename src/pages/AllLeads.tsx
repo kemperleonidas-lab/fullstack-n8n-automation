@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { FlagPill } from "@/components/FlagPill";
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { format } from "date-fns";
@@ -83,7 +82,6 @@ export default function AllLeads() {
     setFilteredLeads(filtered);
   };
 
-
   const exportToCSV = () => {
     const headers = ["Email", "Name", "Company", "Confidence Score", "Likely Fake", "Date"];
     const rows = filteredLeads.map((lead) => [
@@ -109,38 +107,40 @@ export default function AllLeads() {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="flex items-center justify-center h-96"><p className="text-lg text-muted-foreground">Loading...</p></div>;
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">All Leads</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-5xl font-bold text-foreground mb-3 tracking-tight">All Leads</h1>
+          <p className="text-lg text-muted-foreground">
             View and filter all analyzed leads
           </p>
         </div>
-        <Button onClick={exportToCSV} variant="outline" className="flex items-center gap-2">
-          <Download className="h-4 w-4" />
+        <Button onClick={exportToCSV} className="bg-white text-black hover:bg-white/90 px-6 py-5 text-base font-medium gap-2">
+          <Download className="h-5 w-5" />
           Export CSV
         </Button>
       </div>
 
-      <Card>
+      <Card className="bg-card-elevated border-white/10">
         <CardHeader>
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <CardTitle className="text-2xl font-bold mb-6">Filters</CardTitle>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
+                type="text"
                 placeholder="Search by email or company..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                className="pl-10 h-12 text-base"
               />
             </div>
             <Select value={confidenceFilter} onValueChange={setConfidenceFilter}>
-              <SelectTrigger className="w-full md:w-48">
+              <SelectTrigger className="w-full md:w-56 h-12">
                 <SelectValue placeholder="Filter by confidence" />
               </SelectTrigger>
               <SelectContent>
@@ -153,48 +153,53 @@ export default function AllLeads() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Confidence</TableHead>
-                <TableHead>Flags</TableHead>
-                <TableHead>Date</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredLeads.map((lead) => (
-                <TableRow key={lead.id}>
-                  <TableCell className="font-medium">{lead.lead_email}</TableCell>
-                  <TableCell>{lead.lead_name || "-"}</TableCell>
-                  <TableCell>{lead.lead_company || "-"}</TableCell>
-                  <TableCell>
-                    <ConfidenceBadge score={lead.confidence_score} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {Object.entries(lead.detection_flags || {})
-                        .filter(([_, value]) => value)
-                        .map(([key]) => (
-                          <FlagPill key={key} flag={key} />
-                        ))}
-                      {Object.values(lead.detection_flags || {}).every((v) => !v) && (
-                        <span className="text-muted-foreground text-sm">None</span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {format(new Date(lead.analyzed_at), "MMM dd, yyyy")}
-                  </TableCell>
+          <div className="rounded-lg border border-white/10 overflow-hidden">
+            <Table>
+              <TableHeader className="bg-background-elevated">
+                <TableRow className="hover:bg-background-elevated">
+                  <TableHead className="font-semibold">Email</TableHead>
+                  <TableHead className="font-semibold">Name</TableHead>
+                  <TableHead className="font-semibold">Company</TableHead>
+                  <TableHead className="font-semibold">Confidence</TableHead>
+                  <TableHead className="font-semibold">Flags</TableHead>
+                  <TableHead className="font-semibold">Date</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredLeads.map((lead, index) => (
+                  <TableRow 
+                    key={lead.id}
+                    className={index % 2 === 0 ? "bg-background-elevated/30" : ""}
+                  >
+                    <TableCell className="font-medium font-mono text-sm">{lead.lead_email}</TableCell>
+                    <TableCell>{lead.lead_name || "—"}</TableCell>
+                    <TableCell>{lead.lead_company || "—"}</TableCell>
+                    <TableCell>
+                      <ConfidenceBadge score={lead.confidence_score} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {Object.entries(lead.detection_flags || {})
+                          .filter(([_, value]) => value)
+                          .map(([key]) => (
+                            <FlagPill key={key} flag={key} />
+                          ))}
+                        {Object.values(lead.detection_flags || {}).every((v) => !v) && (
+                          <span className="text-muted-foreground text-sm">None</span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {format(new Date(lead.analyzed_at), "MMM dd, yyyy")}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
           {filteredLeads.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              No leads found matching your filters.
+            <div className="text-center py-16 text-muted-foreground">
+              <p className="text-lg">No leads found matching your filters.</p>
             </div>
           )}
         </CardContent>
