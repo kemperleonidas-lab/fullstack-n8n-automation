@@ -208,44 +208,50 @@ export default function LandingPage() {
             </AnimatedSection>
 
             <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Bot,
-                  stat: "23%",
-                  label: "Bot Submissions",
-                  desc: "Average lead forms receive automated spam",
-                  color: "danger"
-                },
-                {
-                  icon: DollarSign,
-                  stat: "$4.2K",
-                  label: "Wasted Monthly",
-                  desc: "On fake leads per sales rep",
-                  color: "warning"
-                },
-                {
-                  icon: Clock,
-                  stat: "18hrs",
-                  label: "Lost Weekly",
-                  desc: "Chasing invalid contacts",
-                  color: "primary"
-                }
-              ].map((item, i) => (
-                <AnimatedSection key={i} delay={i * 0.1}>
-                  <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                    <Card className="h-full bg-card border-white/5">
-                      <CardContent className="p-8">
-                        <div className={`w-12 h-12 rounded-xl bg-${item.color}/10 flex items-center justify-center mb-6`}>
-                          <item.icon className={`h-6 w-6 text-${item.color}`} />
-                        </div>
-                        <div className="text-5xl font-bold mb-2">{item.stat}</div>
-                        <div className="text-lg font-semibold mb-3">{item.label}</div>
-                        <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                </AnimatedSection>
-              ))}
+              <AnimatedSection delay={0.1}>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="h-full bg-card border-white/5">
+                    <CardContent className="p-8">
+                      <div className="w-12 h-12 rounded-xl bg-danger/10 flex items-center justify-center mb-6">
+                        <Bot className="h-6 w-6 text-danger" />
+                      </div>
+                      <div className="text-5xl font-bold mb-2">23%</div>
+                      <div className="text-lg font-semibold mb-3">Bot Submissions</div>
+                      <p className="text-muted-foreground leading-relaxed">Average lead forms receive automated spam</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatedSection>
+
+              <AnimatedSection delay={0.2}>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="h-full bg-card border-white/5">
+                    <CardContent className="p-8">
+                      <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-6">
+                        <DollarSign className="h-6 w-6 text-warning" />
+                      </div>
+                      <div className="text-5xl font-bold mb-2">$4.2K</div>
+                      <div className="text-lg font-semibold mb-3">Wasted Monthly</div>
+                      <p className="text-muted-foreground leading-relaxed">On fake leads per sales rep</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatedSection>
+
+              <AnimatedSection delay={0.3}>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="h-full bg-card border-white/5">
+                    <CardContent className="p-8">
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+                        <Clock className="h-6 w-6 text-primary" />
+                      </div>
+                      <div className="text-5xl font-bold mb-2">18hrs</div>
+                      <div className="text-lg font-semibold mb-3">Lost Weekly</div>
+                      <p className="text-muted-foreground leading-relaxed">Chasing invalid contacts</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatedSection>
             </div>
           </div>
         </div>
@@ -361,18 +367,18 @@ export default function LandingPage() {
 
                   <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-white/10">
                     <div className="text-center p-8 rounded-2xl bg-success/5 border border-success/20">
-                      <div className="text-sm font-semibold text-success mb-2">MONTHLY SAVINGS</div>
-                      <div className="text-6xl font-bold text-success mb-2">
+                      <div className="text-xs font-bold text-success mb-3 tracking-wider">MONTHLY SAVINGS</div>
+                      <div className="text-6xl font-bold text-success mb-3">
                         ${monthlyWaste.toLocaleString()}
                       </div>
-                      <div className="text-muted-foreground">in wasted costs recovered</div>
+                      <div className="text-base text-muted-foreground">in wasted costs recovered</div>
                     </div>
                     <div className="text-center p-8 rounded-2xl bg-primary/5 border border-primary/20">
-                      <div className="text-sm font-semibold text-primary mb-2">TIME SAVED</div>
-                      <div className="text-6xl font-bold text-primary mb-2">
+                      <div className="text-xs font-bold text-primary mb-3 tracking-wider">TIME SAVED</div>
+                      <div className="text-6xl font-bold text-primary mb-3">
                         {hoursSaved}hrs
                       </div>
-                      <div className="text-muted-foreground">per month per rep</div>
+                      <div className="text-base text-muted-foreground">per month per rep</div>
                     </div>
                   </div>
                 </CardContent>
