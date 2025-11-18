@@ -268,12 +268,12 @@ export default function Overview() {
   };
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-12 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground mb-1">Dashboard</h1>
-          <p className="text-muted-foreground">Monitor your lead validation performance</p>
+          <h1 className="text-5xl font-bold text-foreground mb-3 tracking-tight">Dashboard</h1>
+          <p className="text-lg text-muted-foreground">Monitor your lead validation performance</p>
         </div>
       </div>
 
@@ -336,12 +336,12 @@ export default function Overview() {
       <LeadTrendsChart />
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-8">
         {/* Risk Indicators - Horizontal Bar Chart */}
-        <Card className="glass-card">
+        <Card className="bg-card-elevated border-white/10">
           <CardHeader>
-            <CardTitle className="text-xl">Top Risk Indicators</CardTitle>
-            <p className="text-sm text-muted-foreground">What's triggering blocks and reviews</p>
+            <CardTitle className="text-2xl font-bold">Top Risk Indicators</CardTitle>
+            <p className="text-base text-muted-foreground">What's triggering blocks and reviews</p>
           </CardHeader>
           <CardContent>
             {getRiskIndicators().length === 0 ? (
@@ -377,11 +377,11 @@ export default function Overview() {
       </div>
 
       {/* Recent Leads Table */}
-      <Card>
+      <Card className="bg-card-elevated border-white/10">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-xl">Recent Leads</CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">Your latest analyzed submissions</p>
+            <CardTitle className="text-2xl font-bold">Recent Leads</CardTitle>
+            <p className="text-base text-muted-foreground mt-1">Latest submissions analyzed</p>
           </div>
           <Button
             variant="outline"

@@ -27,7 +27,7 @@ export default function Layout() {
         
         {/* Main content area - responsive to sidebar state */}
         <main className={`flex-1 transition-all duration-300 ${collapsed ? "ml-16" : "ml-60"}`}>
-          <div className="container mx-auto px-8 py-8">
+          <div className="container mx-auto px-8 py-12 max-w-7xl">
             <Outlet />
           </div>
         </main>
