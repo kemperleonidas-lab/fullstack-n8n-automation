@@ -16,7 +16,6 @@ html {
     --background-elevated: 0 0% 6%; /* #0f0f0f */
     --background-hover: 0 0% 8%; /* #141414 */
     --foreground: 0 0% 98%; /* #fafafa */
-    --foreground-muted: 220 13% 69%; /* #9ca3af */
 
     /* Card Surfaces - Elevated elegance */
     --card: 0 0% 6%; /* #0f0f0f */
@@ -54,7 +53,7 @@ html {
 
     /* Muted Text Colors */
     --muted: 0 0% 15%; /* #262626 */
-    --muted-foreground: 0 0% 45%; /* #737373 */
+    --muted-foreground: 0 0% 65%; /* #a3a3a3 - Much lighter for better readability */
 
     /* Accent */
     --accent: 258 90% 61%;
