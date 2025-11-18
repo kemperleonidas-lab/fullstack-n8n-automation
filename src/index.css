@@ -11,79 +11,84 @@ html {
 
 @layer base {
   :root {
-    /* Deep Dark Backgrounds */
-    --background: 0 0% 4%; /* #0a0a0a */
-    --background-elevated: 0 0% 8%; /* #141414 */
-    --background-hover: 0 0% 10%; /* #1a1a1a */
-    --foreground: 210 20% 98%; /* #f9fafb */
+    /* Pure Black Backgrounds - Deeper, more premium */
+    --background: 0 0% 0%; /* #000000 */
+    --background-elevated: 0 0% 6%; /* #0f0f0f */
+    --background-hover: 0 0% 8%; /* #141414 */
+    --foreground: 0 0% 98%; /* #fafafa */
+    --foreground-muted: 220 13% 69%; /* #9ca3af */
 
-    /* Card Surfaces */
-    --card: 0 0% 8%; /* #141414 */
-    --card-foreground: 210 20% 98%;
+    /* Card Surfaces - Elevated elegance */
+    --card: 0 0% 6%; /* #0f0f0f */
+    --card-elevated: 0 0% 10%; /* #1a1a1a */
+    --card-foreground: 0 0% 98%;
     --card-border: 0 0% 100% / 0.05; /* rgba(255,255,255,0.05) */
 
     /* Popover */
-    --popover: 0 0% 8%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 98%;
 
-    /* Primary Purple Accent */
-    --primary: 258 90% 66%; /* #8b5cf6 */
+    /* Primary Purple Accent - More refined */
+    --primary: 258 90% 61%; /* #7c3aed */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 258 90% 66% / 0.3;
+    --primary-glow: 258 90% 61% / 0.2;
 
-    /* Secondary Cyan Accent */
-    --secondary: 189 94% 43%; /* #06b6d4 */
+    /* Secondary Cyan Accent - Desaturated */
+    --secondary: 189 85% 35%; /* #0891b2 */
     --secondary-foreground: 0 0% 100%;
 
-    /* Success Green with Glow */
+    /* Success Green - Kept for metrics */
     --success: 160 84% 39%; /* #10b981 */
     --success-foreground: 0 0% 100%;
-    --success-glow: 160 84% 39% / 0.3;
+    --success-glow: 160 84% 39% / 0.2;
 
-    /* Warning Amber with Glow */
-    --warning: 38 92% 50%; /* #f59e0b */
+    /* Warning Gold - Subtle */
+    --warning: 43 96% 40%; /* #ca8a04 */
     --warning-foreground: 0 0% 0%;
-    --warning-glow: 38 92% 50% / 0.3;
+    --warning-glow: 43 96% 40% / 0.2;
 
-    /* Danger Red with Glow */
-    --danger: 0 84% 60%; /* #ef4444 */
+    /* Danger Red - Softer */
+    --danger: 0 72% 51%; /* #dc2626 */
     --danger-foreground: 0 0% 100%;
-    --danger-glow: 0 84% 60% / 0.3;
+    --danger-glow: 0 72% 51% / 0.2;
 
     /* Muted Text Colors */
     --muted: 0 0% 15%; /* #262626 */
-    --muted-foreground: 220 9% 46%; /* #6b7280 */
+    --muted-foreground: 0 0% 45%; /* #737373 */
 
     /* Accent */
-    --accent: 258 90% 66%;
+    --accent: 258 90% 61%;
     --accent-foreground: 0 0% 100%;
 
     /* Destructive */
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders & Inputs */
+    /* Borders & Inputs - Ultra subtle */
     --border: 0 0% 100% / 0.05;
     --border-hover: 0 0% 100% / 0.1;
     --input: 0 0% 100% / 0.05;
-    --ring: 258 90% 66%;
+    --ring: 258 90% 61%;
 
     /* Radius */
     --radius: 1rem;
 
     /* Sidebar */
-    --sidebar-background: 0 0% 6%; /* #0f0f0f */
+    --sidebar-background: 0 0% 4%; /* #0a0a0a */
     --sidebar-foreground: 220 13% 69%; /* #9ca3af */
-    --sidebar-primary: 258 90% 66%;
+    --sidebar-primary: 258 90% 61%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 10%;
-    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-accent: 0 0% 8%;
+    --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 0 0% 100% / 0.05;
-    --sidebar-ring: 258 90% 66%;
+    --sidebar-ring: 258 90% 61%;
 
     /* Glassmorphism */
-    --glass-background: 0 0% 8% / 0.8;
-    --glass-border: 0 0% 100% / 0.1;
+    --glass-background: 0 0% 6% / 0.8;
+    --glass-border: 0 0% 100% / 0.08;
+    
+    /* Grid overlay for premium background effect */
+    --grid-color: 0 0% 100% / 0.02;
   }
 }
 
