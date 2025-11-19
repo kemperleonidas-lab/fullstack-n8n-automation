@@ -16,8 +16,8 @@ const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; d
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 1, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 1, y: 24 }}
+      initial={{ opacity: 0, y: 24 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
       transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
@@ -51,7 +51,6 @@ export default function LandingPage() {
   
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 100]);
-  const heroOpacity = useTransform(scrollY, [0, 300], [1, 0.3]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -129,7 +128,7 @@ export default function LandingPage() {
         <GridBackground />
         
         <motion.div 
-          style={{ y: heroY, opacity: heroOpacity }}
+          style={{ y: heroY }}
           className="container mx-auto px-4 lg:px-8 relative z-10"
         >
           <div className="max-w-7xl mx-auto">
