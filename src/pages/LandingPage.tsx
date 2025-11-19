@@ -461,6 +461,33 @@ export default function LandingPage() {
                       <div className="text-base text-muted-foreground">per month per rep</div>
                     </div>
                   </div>
+
+                  {monthlySavings > 0 && (
+                    <div className="mt-8 pt-8 border-t border-white/10">
+                      <div className="flex items-center justify-center gap-12 text-sm text-muted-foreground">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-foreground mb-1">
+                            {planCost > 0 ? Math.round((monthlySavings / planCost) * 100) : 0}%
+                          </div>
+                          <div>Monthly ROI</div>
+                        </div>
+                        <div className="h-12 w-px bg-border"></div>
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-foreground mb-1">
+                            ${(monthlySavings * 12).toLocaleString()}
+                          </div>
+                          <div>Annual Savings</div>
+                        </div>
+                        <div className="h-12 w-px bg-border"></div>
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-foreground mb-1">
+                            {monthlySavings > 0 ? Math.ceil(planCost / monthlySavings) : 0}
+                          </div>
+                          <div>Days to Break Even</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </AnimatedSection>
