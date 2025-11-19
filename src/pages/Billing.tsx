@@ -11,10 +11,10 @@ import { PRICING, STARTER_FEATURES, PRO_FEATURES, getPrice, type PlanTier, type 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 
-// TODO: Replace with actual Stripe price IDs once products are created
+// Stripe Price IDs for each plan
 const STRIPE_PRICES = {
-  starter: "price_starter_placeholder",
-  pro: "price_pro_placeholder",
+  starter: "price_1SV7xMCNJwhfuSV8b5nVtJap", // 500 leads at $9/month
+  pro: "price_1SV7xcCNJwhfuSV8vwoDYVLa", // 2000 leads at $21/month
 };
 
 interface Customer {
