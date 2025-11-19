@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { PRICING, STARTER_FEATURES, PRO_FEATURES, getPrice, type PlanTier, type StarterLeadLimit, type ProLeadLimit } from "@/lib/pricing";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -43,6 +43,7 @@ export default function Billing() {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [leadsThisMonth, setLeadsThisMonth] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [upgrading, setUpgrading] = useState<string | null>(null);
   const [starterLeadLimit, setStarterLeadLimit] = useState<StarterLeadLimit>(500);
   const [proLeadLimit, setProLeadLimit] = useState<ProLeadLimit>(2000);
 
@@ -82,6 +83,9 @@ export default function Billing() {
   };
 
   const handleUpgrade = async (planName: string, leadLimit: number) => {
+    const upgradeKey = `${planName}-${leadLimit}`;
+    setUpgrading(upgradeKey);
+    
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
@@ -106,10 +110,13 @@ export default function Billing() {
       if (error) throw error;
       if (data?.url) {
         window.open(data.url, '_blank');
+        toast.success("Opening checkout...");
       }
     } catch (error) {
       console.error("Error creating checkout:", error);
       toast.error("Failed to start checkout process");
+    } finally {
+      setUpgrading(null);
     }
   };
 
@@ -277,11 +284,20 @@ export default function Billing() {
 
                   <Button
                     onClick={() => handleUpgrade('starter', starterLeadLimit)}
-                    disabled={isStarter}
+                    disabled={isStarter || upgrading === `starter-${starterLeadLimit}`}
                     className="w-full"
                     variant="outline"
                   >
-                    {isStarter ? 'Current Plan' : 'Get Started →'}
+                    {upgrading === `starter-${starterLeadLimit}` ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Opening checkout...
+                      </>
+                    ) : isStarter ? (
+                      'Current Plan'
+                    ) : (
+                      'Get Started →'
+                    )}
                   </Button>
                 </CardContent>
               </Card>
@@ -361,10 +377,19 @@ export default function Billing() {
 
                   <Button
                     onClick={() => handleUpgrade('pro', proLeadLimit)}
-                    disabled={isPro}
+                    disabled={isPro || upgrading === `pro-${proLeadLimit}`}
                     className="w-full"
                   >
-                    {isPro ? 'Current Plan' : 'Get Started →'}
+                    {upgrading === `pro-${proLeadLimit}` ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Opening checkout...
+                      </>
+                    ) : isPro ? (
+                      'Current Plan'
+                    ) : (
+                      'Get Started →'
+                    )}
                   </Button>
                 </CardContent>
               </Card>
