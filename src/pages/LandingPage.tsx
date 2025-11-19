@@ -11,7 +11,7 @@ import { PRICING, STARTER_FEATURES, PRO_FEATURES } from "@/lib/pricing";
 
 const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
   
   return (
     <motion.div
@@ -47,6 +47,7 @@ export default function LandingPage() {
   const [sdrCost, setSdrCost] = useState("35");
   const [starterLeadLimit, setStarterLeadLimit] = useState(500);
   const [proLeadLimit, setProLeadLimit] = useState(2000);
+  const footerRef = useRef<HTMLElement>(null);
   
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, 100]);
@@ -54,7 +55,16 @@ export default function LandingPage() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setShowFloatingCta(window.scrollY > 800);
+      const shouldShow = window.scrollY > 800;
+      const footer = footerRef.current;
+      
+      if (footer) {
+        const footerRect = footer.getBoundingClientRect();
+        const isFooterVisible = footerRect.top < window.innerHeight;
+        setShowFloatingCta(shouldShow && !isFooterVisible);
+      } else {
+        setShowFloatingCta(shouldShow);
+      }
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -587,7 +597,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 py-12 bg-background">
+      <footer ref={footerRef} className="border-t border-white/5 py-12 bg-background">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-center gap-6">
