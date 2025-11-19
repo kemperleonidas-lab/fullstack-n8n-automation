@@ -224,8 +224,8 @@ export default function Settings() {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Usage This Month</Label>
-              <span className="text-sm font-medium">
+              <Label className="text-gray-300">Usage This Month</Label>
+              <span className="text-sm font-medium text-white">
                 {leadsThisMonth} / {customer.monthly_limit} leads
               </span>
             </div>
