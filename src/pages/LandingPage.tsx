@@ -47,6 +47,8 @@ export default function LandingPage() {
   const [sdrCost, setSdrCost] = useState("35");
   const [starterLeadLimit, setStarterLeadLimit] = useState(500);
   const [proLeadLimit, setProLeadLimit] = useState(2000);
+  const [selectedPlan, setSelectedPlan] = useState<"starter" | "pro">("starter");
+  const [selectedLeadLimit, setSelectedLeadLimit] = useState(500);
   const footerRef = useRef<HTMLElement>(null);
   
   const { scrollY } = useScroll();
@@ -72,8 +74,11 @@ export default function LandingPage() {
   const leads = parseInt(leadsPerMonth) || 0;
   const fakePercentNum = parseInt(fakePercent) || 0;
   const sdrCostNum = parseInt(sdrCost) || 0;
-  const monthlyWaste = Math.round((leads * fakePercentNum / 100) * 0.25 * sdrCostNum);
+  const monthlyProfit = Math.round((leads * fakePercentNum / 100) * 0.25 * sdrCostNum);
   const hoursSaved = Math.round((leads * fakePercentNum / 100) * 0.25);
+  const planCost = PRICING[selectedPlan][selectedLeadLimit as keyof typeof PRICING[typeof selectedPlan]] || 0;
+  const monthlySavings = monthlyProfit - planCost;
+  const exceedsLimit = leads > selectedLeadLimit;
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
@@ -341,7 +346,7 @@ export default function LandingPage() {
             <AnimatedSection delay={0.1}>
               <Card className="bg-card-elevated border-white/10">
                 <CardContent className="p-12">
-                  <div className="grid md:grid-cols-3 gap-8 mb-12">
+                  <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
                     <div>
                       <label className="block text-base font-medium mb-3">Leads per month</label>
                       <Input
@@ -372,15 +377,81 @@ export default function LandingPage() {
                         placeholder="35"
                       />
                     </div>
+                    <div>
+                      <label className="block text-base font-medium mb-3">Select Plan</label>
+                      <Select 
+                        value={selectedPlan} 
+                        onValueChange={(value: "starter" | "pro") => {
+                          setSelectedPlan(value);
+                          setSelectedLeadLimit(value === "starter" ? 500 : 2000);
+                        }}
+                      >
+                        <SelectTrigger className="h-12 text-lg bg-background border-white/10">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="starter">Starter</SelectItem>
+                          <SelectItem value="pro">Pro</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="block text-base font-medium mb-3">Lead Limit</label>
+                      <Select 
+                        value={selectedLeadLimit.toString()} 
+                        onValueChange={(value) => setSelectedLeadLimit(parseInt(value))}
+                      >
+                        <SelectTrigger className="h-12 text-lg bg-background border-white/10">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {selectedPlan === "starter" ? (
+                            <>
+                              <SelectItem value="500">500 leads</SelectItem>
+                              <SelectItem value="1000">1,000 leads</SelectItem>
+                              <SelectItem value="2000">2,000 leads</SelectItem>
+                              <SelectItem value="3000">3,000 leads</SelectItem>
+                              <SelectItem value="4000">4,000 leads</SelectItem>
+                              <SelectItem value="5000">5,000 leads</SelectItem>
+                            </>
+                          ) : (
+                            <>
+                              <SelectItem value="2000">2,000 leads</SelectItem>
+                              <SelectItem value="3000">3,000 leads</SelectItem>
+                              <SelectItem value="4000">4,000 leads</SelectItem>
+                              <SelectItem value="5000">5,000 leads</SelectItem>
+                            </>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
+
+                  {exceedsLimit && (
+                    <div className="mb-8 p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                      <div className="flex items-start gap-3">
+                        <div className="text-amber-500 mt-0.5">⚠️</div>
+                        <div>
+                          <p className="text-amber-500 font-medium">
+                            Warning: Your monthly lead input ({leads.toLocaleString()}) exceeds your selected plan limit ({selectedLeadLimit.toLocaleString()})
+                          </p>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Please {selectedPlan === "starter" ? "upgrade to Pro or " : ""}choose a higher lead limit to support your needs.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-white/10">
                     <div className="text-center p-8 rounded-2xl bg-success/5 border border-success/20">
                       <div className="text-xs font-bold text-success mb-3 tracking-wider">MONTHLY SAVINGS</div>
                       <div className="text-6xl font-bold text-success mb-3">
-                        ${monthlyWaste.toLocaleString()}
+                        ${monthlySavings > 0 ? monthlySavings.toLocaleString() : '0'}
                       </div>
-                      <div className="text-base text-muted-foreground">in wasted costs recovered</div>
+                      <div className="text-base text-muted-foreground">
+                        Profit (${monthlyProfit}) - Plan Cost (${planCost})
+                      </div>
                     </div>
                     <div className="text-center p-8 rounded-2xl bg-primary/5 border border-primary/20">
                       <div className="text-xs font-bold text-primary mb-3 tracking-wider">TIME SAVED</div>
