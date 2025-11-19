@@ -11,11 +11,23 @@ import { PRICING, STARTER_FEATURES, PRO_FEATURES, getPrice, type PlanTier, type 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 
-// Stripe Price IDs for each plan
+// Stripe Price IDs for each plan and lead limit
 const STRIPE_PRICES = {
-  starter: "price_1SV7xMCNJwhfuSV8b5nVtJap", // 500 leads at $9/month
-  pro: "price_1SV7xcCNJwhfuSV8vwoDYVLa", // 2000 leads at $21/month
-};
+  starter: {
+    500: "price_1SV7xMCNJwhfuSV8b5nVtJap",
+    1000: "price_1SV89vCNJwhfuSV8mfw498if",
+    2000: "price_1SV8A7CNJwhfuSV8eU4a9WAa",
+    3000: "price_1SV8A9CNJwhfuSV8jHKsdAYt",
+    4000: "price_1SV8AACNJwhfuSV862ZyFY4S",
+    5000: "price_1SV8AACNJwhfuSV8FPsTrsHU",
+  },
+  pro: {
+    2000: "price_1SV7xcCNJwhfuSV8vwoDYVLa",
+    3000: "price_1SV8ACCNJwhfuSV8IZfck6fk",
+    4000: "price_1SV8ACCNJwhfuSV8bRnBOmQs",
+    5000: "price_1SV8ADCNJwhfuSV830crTt77",
+  },
+} as const;
 
 interface Customer {
   id: string;
@@ -69,11 +81,20 @@ export default function Billing() {
     }
   };
 
-  const handleUpgrade = async (planName: string, priceId: string) => {
-
+  const handleUpgrade = async (planName: string, leadLimit: number) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
+
+      // Get the correct price ID based on plan and lead limit
+      const priceId = planName === "starter" 
+        ? STRIPE_PRICES.starter[leadLimit as keyof typeof STRIPE_PRICES.starter]
+        : STRIPE_PRICES.pro[leadLimit as keyof typeof STRIPE_PRICES.pro];
+
+      if (!priceId) {
+        toast.error("Invalid plan configuration");
+        return;
+      }
 
       const { data, error } = await supabase.functions.invoke('create-checkout', {
         body: { priceId },
@@ -255,7 +276,7 @@ export default function Billing() {
                   </div>
 
                   <Button
-                    onClick={() => handleUpgrade('starter', STRIPE_PRICES.starter)}
+                    onClick={() => handleUpgrade('starter', starterLeadLimit)}
                     disabled={isStarter}
                     className="w-full"
                     variant="outline"
@@ -339,7 +360,7 @@ export default function Billing() {
                   </div>
 
                   <Button
-                    onClick={() => handleUpgrade('pro', STRIPE_PRICES.pro)}
+                    onClick={() => handleUpgrade('pro', proLeadLimit)}
                     disabled={isPro}
                     className="w-full"
                   >
