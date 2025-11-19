@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Copy, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -158,223 +158,172 @@ export default function Settings() {
   };
 
   if (loading || !customer) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <p className="text-gray-600">Loading...</p>
-      </div>
-    );
+    return <div>Loading...</div>;
   }
 
   const usagePercentage = (leadsThisMonth / customer.monthly_limit) * 100;
-  const getProgressColor = () => {
-    if (usagePercentage > 95) return "bg-rose-500";
-    if (usagePercentage > 80) return "bg-amber-500";
-    return "bg-blue-600";
-  };
 
   return (
-    <div className="min-h-screen bg-white p-8">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Settings</h1>
-          <p className="text-gray-600">Manage your account and webhook configuration</p>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Settings</h1>
+        <p className="text-muted-foreground mt-1">Manage your account and integration settings</p>
+      </div>
 
-        {/* Webhook Configuration */}
-        <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-blue-50 to-transparent">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-blue-600" />
-              <CardTitle className="text-2xl text-gray-900">Webhook Configuration</CardTitle>
+      <Card>
+        <CardHeader>
+          <CardTitle>Webhook Configuration</CardTitle>
+          <CardDescription>
+            Use this URL in your Typeform, Tally, or any form's webhook settings
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Webhook URL</Label>
+            <div className="flex gap-2">
+              <Input
+                value={`https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/${user?.id}/lead-validation`}
+                readOnly
+                className="font-mono text-sm"
+              />
+              <Button onClick={copyWebhookUrl} variant="outline" size="icon">
+                {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <CardDescription className="text-gray-600">
-              Receive lead data directly in your systems via webhook
+            <p className="text-sm text-muted-foreground">
+              Add this webhook to your form tool (Typeform, Tally, etc.) to automatically analyze all submissions.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>Webhook Secret</Label>
+            <Input
+              value={customer.webhook_secret}
+              readOnly
+              className="font-mono text-sm"
+            />
+            <p className="text-sm text-muted-foreground">
+              Include this secret in your webhook headers for authentication
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Account Information</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>Company Name</Label>
+              <p className="text-sm text-muted-foreground mt-1">{customer.company_name}</p>
+            </div>
+            <Badge variant="outline" className="bg-primary/10 text-primary">
+              {customer.plan_tier.charAt(0).toUpperCase() + customer.plan_tier.slice(1)}
+            </Badge>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Usage This Month</Label>
+              <span className="text-sm font-medium">
+                {leadsThisMonth} / {customer.monthly_limit} leads
+              </span>
+            </div>
+            <Progress value={usagePercentage} className="h-2" />
+            {usagePercentage > 80 && (
+              <p className="text-sm text-warning">
+                You're approaching your monthly limit. Consider upgrading your plan.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {customer.plan_tier === "pro" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Webhook Alerts (Pro Feature Only)</CardTitle>
+            <CardDescription>
+              Send <span className="text-primary font-medium">real-time</span> alerts{" "}
+              <span className="text-primary font-medium">when</span> leads need your attention
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Your Webhook URL</Label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <code className="block p-3 bg-gray-900 rounded-lg border border-gray-700 text-sm font-mono break-all text-gray-100">
-                    https://n8n-latest-nayl.onrender.com/webhook/33489027-1b7d-444f-9582-a9773debd807/{user?.id}/lead-validation
-                  </code>
-                </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={copyWebhookUrl}
-                  className="flex-shrink-0 border-gray-200 hover:bg-gray-50 hover:border-blue-600"
-                >
-                  {copied ? <CheckCircle className="h-4 w-4 text-blue-600" /> : <Copy className="h-4 w-4 text-gray-600" />}
-                </Button>
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label className="text-base">Enable Webhook Alerts</Label>
               </div>
-              <p className="text-xs text-gray-500">
-                Send lead data to this URL. Include fields: name, surname, email, company, message
-              </p>
+              <Switch
+                checked={webhookAlertsEnabled}
+                onCheckedChange={setWebhookAlertsEnabled}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Webhook URL</Label>
+              <Input
+                type="url"
+                placeholder="https://hooks.slack.com/services/..."
+                value={webhookUrl}
+                onChange={(e) => setWebhookUrl(e.target.value)}
+                disabled={!webhookAlertsEnabled}
+                className={webhookAlertsEnabled && webhookUrl && !validateWebhookUrl(webhookUrl) ? "border-destructive" : ""}
+              />
+              <div className="flex items-start gap-2 text-sm text-muted-foreground bg-muted/50 p-3 rounded-md">
+                <span className="text-primary">ℹ️</span>
+                <p>
+                  We'll send POST requests <span className="text-primary font-medium">to</span> this URL{" "}
+                  <span className="text-primary font-medium">when</span> leads{" "}
+                  <span className="text-primary font-medium">match</span> your alert criteria. Compatible{" "}
+                  <span className="text-primary font-medium">with</span> Slack, Discord, Microsoft Teams, Zapier, Make,{" "}
+                  <span className="text-primary font-medium">and any</span> webhook receiver.
+                </p>
+              </div>
+              {webhookAlertsEnabled && webhookUrl && !validateWebhookUrl(webhookUrl) && (
+                <p className="text-sm text-destructive">
+                  Webhook URL must start with https://
+                </p>
+              )}
             </div>
 
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Webhook Secret</Label>
-              <code className="block p-3 bg-gray-900 rounded-lg border border-gray-700 text-sm font-mono break-all text-gray-100">
-                {customer.webhook_secret}
-              </code>
-              <p className="text-xs text-gray-500">
-                Use this secret to verify webhook authenticity (optional)
-              </p>
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                onClick={testWebhook} 
+                disabled={!webhookAlertsEnabled || saving || !webhookUrl}
+              >
+                Test Webhook
+              </Button>
+              <Button 
+                onClick={saveWebhookSettings} 
+                disabled={saving || (webhookAlertsEnabled && !validateWebhookUrl(webhookUrl))}
+              >
+                {saving ? "Saving..." : "Save Settings"}
+              </Button>
             </div>
           </CardContent>
         </Card>
-
-        {/* Account Information */}
-        <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-blue-50 to-transparent">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-blue-600" />
-              <CardTitle className="text-2xl text-gray-900">Account Information</CardTitle>
-            </div>
-            <CardDescription className="text-gray-600">Your subscription details and usage</CardDescription>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Webhook Alerts (Pro Feature) 🔒</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <Label className="text-sm text-gray-500">Company Name</Label>
-                <p className="text-lg font-medium text-gray-900 mt-1">{customer.company_name}</p>
-              </div>
-              <div>
-                <Label className="text-sm text-gray-500">Current Plan</Label>
-                <div className="flex items-center gap-2 mt-1">
-                  <Badge 
-                    variant={customer.plan_tier === "free" ? "secondary" : "default"} 
-                    className={cn(
-                      "text-sm",
-                      customer.plan_tier !== "free" && "bg-blue-600 text-white hover:bg-blue-700"
-                    )}
-                  >
-                    {customer.plan_tier.charAt(0).toUpperCase() + customer.plan_tier.slice(1)}
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <Label className="text-sm font-medium text-gray-700">Usage This Month</Label>
-                <span className="text-sm font-semibold text-gray-900">
-                  {leadsThisMonth} / {customer.monthly_limit} leads
-                </span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                <div 
-                  className={cn("h-full rounded-full transition-all duration-300", getProgressColor())}
-                  style={{ width: `${Math.min(usagePercentage, 100)}%` }}
-                />
-              </div>
-              {usagePercentage > 80 && (
-                <p className="text-xs text-amber-600">
-                  You're approaching your monthly limit. Consider upgrading your plan.
-                </p>
-              )}
-              {leadsThisMonth >= customer.monthly_limit && (
-                <p className="text-xs text-rose-600">
-                  You've reached your monthly limit. Upgrade your plan to verify more leads.
-                </p>
-              )}
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              Get real-time alerts when suspicious leads need your attention.
+            </p>
+            <Button className="w-full sm:w-auto">Upgrade to Pro</Button>
+            <div className="space-y-2 pt-4 border-t">
+              <p className="font-medium">Available on Pro plan:</p>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                <li>✓ Real-time Slack/Discord alerts</li>
+                <li>✓ Instant notification on suspicious leads</li>
+                <li>✓ Never miss a lead that needs review</li>
+              </ul>
             </div>
           </CardContent>
         </Card>
-
-
-        {/* Webhook Alerts */}
-        {customer.plan_tier === "free" ? (
-          <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="bg-gradient-to-r from-blue-50 to-transparent">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-blue-600" />
-                  <CardTitle className="text-2xl text-gray-900">Webhook Alerts</CardTitle>
-                </div>
-                <Badge className="bg-blue-600 text-white hover:bg-blue-700">Pro Feature</Badge>
-              </div>
-              <CardDescription className="text-gray-600">
-                Get real-time Slack or Discord notifications when suspicious leads are detected
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-gray-700">
-                  Upgrade to Pro to receive instant alerts about high-risk leads directly in your team's communication channels.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="bg-white border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="bg-gradient-to-r from-blue-50 to-transparent">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-blue-600" />
-                <CardTitle className="text-2xl text-gray-900">Webhook Alerts</CardTitle>
-              </div>
-              <CardDescription className="text-gray-600">
-                Get real-time notifications when suspicious leads are detected
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Label className="text-sm font-medium text-gray-700">Enable Webhook Alerts</Label>
-                  <p className="text-xs text-gray-500">
-                    Receive notifications for high-risk leads
-                  </p>
-                </div>
-                <Switch
-                  checked={webhookAlertsEnabled}
-                  onCheckedChange={setWebhookAlertsEnabled}
-                />
-              </div>
-
-              {webhookAlertsEnabled && (
-                <div className="space-y-4 animate-in fade-in-50">
-                  <div className="space-y-2">
-                    <Label htmlFor="webhook-url" className="text-sm font-medium text-gray-700">
-                      Slack/Discord Webhook URL
-                    </Label>
-                    <Input
-                      id="webhook-url"
-                      type="url"
-                      placeholder="https://hooks.slack.com/services/..."
-                      value={webhookUrl}
-                      onChange={(e) => setWebhookUrl(e.target.value)}
-                      className="font-mono text-sm border-gray-200 focus:ring-2 focus:ring-blue-200 focus:border-blue-600"
-                    />
-                    <p className="text-xs text-gray-500">
-                      Enter your Slack or Discord webhook URL to receive alerts
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={testWebhook}
-                      variant="outline"
-                      disabled={saving || !validateWebhookUrl(webhookUrl)}
-                      className="border-gray-200 hover:bg-gray-50 hover:border-blue-600 hover:text-blue-600"
-                    >
-                      Test Webhook
-                    </Button>
-                    <Button
-                      onClick={saveWebhookSettings}
-                      disabled={saving}
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      {saving ? "Saving..." : "Save Settings"}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
-      </div>
+      )}
     </div>
   );
 }
