@@ -47,7 +47,7 @@ export function StatCard({ title, value, icon: Icon, trend, variant = "primary",
 
   return (
     <Card className={cn(
-      "relative overflow-hidden border-l-4 group cursor-default",
+      "relative overflow-hidden border-l-4 group cursor-default min-h-[240px]",
       config.borderColor,
       "bg-card-elevated border-white/10"
     )}>
@@ -58,8 +58,8 @@ export function StatCard({ title, value, icon: Icon, trend, variant = "primary",
         </div>
 
         {/* Value */}
-        <div className={cn("text-5xl font-bold mb-3 tabular-nums", config.iconColor)}>
-          {value}
+        <div className={cn("flex items-baseline gap-1 mb-3 flex-nowrap whitespace-nowrap", config.iconColor)}>
+          <span className="text-4xl font-bold tabular-nums">{value}</span>
         </div>
 
         {/* Title */}
