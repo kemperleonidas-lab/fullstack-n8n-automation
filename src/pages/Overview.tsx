@@ -178,10 +178,10 @@ export default function Overview() {
 
   const getRiskIndicators = () => {
     const indicators = [
-      { name: "Disposable Email", count: 0 },
-      { name: "New Domain", count: 0 },
-      { name: "AI Content", count: 0 },
-      { name: "Failed Validation", count: 0 },
+      { name: "Disposable Email", count: 0, type: "warning" as const },
+      { name: "New Domain", count: 0, type: "warning" as const },
+      { name: "AI-Generated Text", count: 0, type: "warning" as const },
+      { name: "Suspicious Patterns", count: 0, type: "critical" as const },
     ];
 
     leads.forEach(lead => {
@@ -193,14 +193,14 @@ export default function Overview() {
             indicators[1].count++;
           } else if (flag.toLowerCase().includes("ai") || flag.toLowerCase().includes("generated")) {
             indicators[2].count++;
-          } else if (flag.toLowerCase().includes("validation") || flag.toLowerCase().includes("invalid")) {
+          } else if (flag.toLowerCase().includes("validation") || flag.toLowerCase().includes("invalid") || flag.toLowerCase().includes("suspicious")) {
             indicators[3].count++;
           }
         });
       }
     });
 
-    return indicators.filter(i => i.count > 0).sort((a, b) => b.count - a.count);
+    return indicators;
   };
 
   const maskEmail = (email: string) => {
@@ -337,41 +337,33 @@ export default function Overview() {
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 gap-8">
-        {/* Risk Indicators - Horizontal Bar Chart */}
-        <Card className="bg-card-elevated border-white/10">
+        {/* Risk Indicators - Stat List */}
+        <Card className="bg-gray-800 border-gray-700 rounded-xl">
           <CardHeader>
             <CardTitle className="text-2xl font-bold">Top Risk Indicators</CardTitle>
             <p className="text-base text-muted-foreground">What's triggering blocks and reviews</p>
           </CardHeader>
           <CardContent>
-            {getRiskIndicators().length === 0 ? (
-              <div className="h-80 flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <BarChart3 className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No risk indicators detected</p>
+            <div className="space-y-0">
+              {getRiskIndicators().map((indicator, index) => (
+                <div
+                  key={indicator.name}
+                  className={cn(
+                    "flex items-center justify-between py-4 px-2 transition-colors hover:bg-gray-700/50",
+                    index < getRiskIndicators().length - 1 && "border-b border-gray-700"
+                  )}
+                >
+                  <span className="text-gray-200 font-medium">{indicator.name}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl font-bold text-white">{indicator.count}</span>
+                    <div className={cn(
+                      "w-2 h-2 rounded-full",
+                      indicator.type === "warning" ? "bg-amber-500" : "bg-rose-500"
+                    )} />
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={getRiskIndicators()} layout="vertical">
-                    <XAxis type="number" stroke="hsl(var(--muted-foreground))" />
-                    <YAxis 
-                      type="category" 
-                      dataKey="name" 
-                      stroke="hsl(var(--muted-foreground))"
-                      width={120}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Bar 
-                      dataKey="count" 
-                      fill="hsl(var(--danger))"
-                      radius={[0, 8, 8, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>
