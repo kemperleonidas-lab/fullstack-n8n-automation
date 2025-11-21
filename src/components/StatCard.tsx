@@ -19,12 +19,13 @@ export function StatCard({ title, value, icon: Icon, trend, variant = "primary",
   return (
     <Card className={cn(
       "relative overflow-hidden group cursor-default min-h-[240px]",
-      "bg-gray-800 border border-gray-700"
+      "bg-gray-800/90 backdrop-blur-sm border border-gray-700",
+      "hover:shadow-[0_0_30px_-12px_rgb(168_85_247_/_0.1)] transition-shadow duration-300"
     )}>
       <div className="p-8">
         {/* Icon */}
-        <div className="inline-flex p-3 rounded-xl mb-6 bg-gray-700">
-          <Icon className="h-7 w-7 text-blue-400" />
+        <div className="inline-flex p-3 rounded-xl mb-6 bg-gradient-to-br from-purple-500 to-purple-600">
+          <Icon className="h-7 w-7 text-white" />
         </div>
 
         {/* Value */}

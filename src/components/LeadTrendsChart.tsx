@@ -36,10 +36,10 @@ interface MetricsMap {
 }
 
 const graphColors = {
-  all: "#8b5cf6",
-  high_quality: "#10b981",
-  suspicious: "#f59e0b",
-  blocked: "#ef4444",
+  all: "#a855f7",
+  high_quality: "#a855f7",
+  suspicious: "#a855f7",
+  blocked: "#a855f7",
 };
 
 const graphLabels = {
@@ -239,7 +239,7 @@ export function LeadTrendsChart() {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Icon className="h-4 w-4" style={{ color: graphColors[type] }} />
+            <Icon className="h-4 w-4 text-purple-500" />
             <span className={`text-sm ${isSelected ? "font-semibold" : "font-medium"}`}>
               {label}
             </span>
@@ -274,10 +274,10 @@ export function LeadTrendsChart() {
 
           <div className="flex gap-3 flex-wrap">
             <Select value={graphType} onValueChange={(v) => setGraphType(v as GraphType)}>
-              <SelectTrigger className="w-[160px] bg-[#1f1f1f] border-white/10 text-white">
+              <SelectTrigger className="w-[160px] bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#1f1f1f] border-white/10">
+              <SelectContent className="bg-gray-800 border-gray-700">
                 <SelectItem value="all">All Leads</SelectItem>
                 <SelectItem value="high_quality">High Quality</SelectItem>
                 <SelectItem value="suspicious">Suspicious</SelectItem>
@@ -286,10 +286,10 @@ export function LeadTrendsChart() {
             </Select>
 
             <Select value={timeFrame} onValueChange={handleTimeFrameChange}>
-              <SelectTrigger className="w-[160px] bg-[#1f1f1f] border-white/10 text-white">
+              <SelectTrigger className="w-[160px] bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#1f1f1f] border-white/10">
+              <SelectContent className="bg-gray-800 border-gray-700">
                 <SelectItem value="7">Last 7 days</SelectItem>
                 <SelectItem value="30">Last 30 days</SelectItem>
                 <SelectItem value="90" disabled={planTier === "starter"}>
@@ -317,27 +317,27 @@ export function LeadTrendsChart() {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={graphColors[graphType]} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={graphColors[graphType]} stopOpacity={0} />
+                      <stop offset="5%" stopColor="#a855f7" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff05" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                   <XAxis
                     dataKey="date"
                     stroke="#6b7280"
                     tick={{ fill: "#9ca3af", fontSize: 12 }}
-                    tickLine={{ stroke: "#4b5563" }}
+                    tickLine={{ stroke: "#374151" }}
                   />
                   <YAxis
                     stroke="#6b7280"
                     tick={{ fill: "#9ca3af", fontSize: 12 }}
-                    tickLine={{ stroke: "#4b5563" }}
+                    tickLine={{ stroke: "#374151" }}
                   />
                   <Tooltip content={<CustomTooltip />} />
                   <Area
                     type="monotone"
                     dataKey={graphType === "all" ? "all" : graphType}
-                    stroke={graphColors[graphType]}
+                    stroke="#a855f7"
                     strokeWidth={2}
                     fill="url(#colorGradient)"
                     animationDuration={500}
