@@ -14,7 +14,10 @@ import {
   Eye,
   BarChart3,
   ArrowRight,
-  Target
+  Target,
+  Mail,
+  Globe,
+  Bot
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { 
@@ -178,10 +181,10 @@ export default function Overview() {
 
   const getRiskIndicators = () => {
     const indicators = [
-      { name: "Disposable Email", count: 0, type: "warning" as const },
-      { name: "New Domain", count: 0, type: "warning" as const },
-      { name: "AI-Generated Text", count: 0, type: "warning" as const },
-      { name: "Suspicious Patterns", count: 0, type: "critical" as const },
+      { name: "Disposable Email", count: 0, type: "warning" as const, icon: Mail },
+      { name: "New Domain", count: 0, type: "warning" as const, icon: Globe },
+      { name: "AI-Generated Text", count: 0, type: "warning" as const, icon: Bot },
+      { name: "Suspicious Patterns", count: 0, type: "critical" as const, icon: AlertTriangle },
     ];
 
     leads.forEach(lead => {
@@ -268,7 +271,7 @@ export default function Overview() {
   };
 
   return (
-    <div className="space-y-12 animate-fade-in">
+    <div className="space-y-8 animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -278,13 +281,14 @@ export default function Overview() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title="Total Leads"
           value={stats.total}
           icon={Target}
           variant="primary"
           subtitle={`${stats.highQualityPercent}% high quality`}
+          percentage={stats.highQualityPercent}
           trend={{
             value: Math.abs(stats.weeklyChange.total),
             isPositive: stats.weeklyChange.total >= 0,
@@ -298,6 +302,7 @@ export default function Overview() {
           icon={CheckCircle}
           variant="success"
           subtitle="Passed validation"
+          percentage={stats.highQualityPercent}
           trend={{
             value: Math.abs(stats.weeklyChange.highQuality),
             isPositive: stats.weeklyChange.highQuality >= 0,
@@ -311,6 +316,7 @@ export default function Overview() {
           icon={AlertTriangle}
           variant="warning"
           subtitle="Needs review"
+          percentage={stats.suspiciousPercent}
           trend={{
             value: Math.abs(stats.weeklyChange.suspicious),
             isPositive: stats.weeklyChange.suspicious <= 0,
@@ -324,6 +330,7 @@ export default function Overview() {
           icon={XCircle}
           variant="danger"
           subtitle={`~$${stats.blocked * 50} saved`}
+          percentage={stats.blockedPercent}
           trend={{
             value: Math.abs(stats.weeklyChange.blocked),
             isPositive: stats.weeklyChange.blocked <= 0,
@@ -335,37 +342,48 @@ export default function Overview() {
       {/* Lead Trends Over Time */}
       <LeadTrendsChart />
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 gap-8">
-        {/* Risk Indicators - Stat List */}
-        <Card className="bg-gray-800 border-gray-700 rounded-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold">Top Risk Indicators</CardTitle>
-            <p className="text-base text-muted-foreground">What's triggering blocks and reviews</p>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-0">
-              {getRiskIndicators().map((indicator, index) => (
-                <div
-                  key={indicator.name}
-                  className={cn(
-                    "flex items-center justify-between py-4 px-2 transition-colors hover:bg-gray-700/50",
-                    index < getRiskIndicators().length - 1 && "border-b border-gray-700"
-                  )}
-                >
-                  <span className="text-gray-200 font-medium">{indicator.name}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl font-bold text-white">{indicator.count}</span>
-                    <div className={cn(
-                      "w-2 h-2 rounded-full",
-                      indicator.type === "warning" ? "bg-amber-500" : "bg-rose-500"
+      {/* Risk Indicators - Horizontal Mini Cards */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold text-white">Top Risk Indicators</h2>
+          <p className="text-sm text-gray-400">What's triggering blocks and reviews</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          {getRiskIndicators().map((indicator) => {
+            const Icon = indicator.icon;
+            const maxCount = Math.max(...getRiskIndicators().map(i => i.count), 1);
+            const progressPercent = (indicator.count / maxCount) * 100;
+            
+            return (
+              <Card 
+                key={indicator.name}
+                className="bg-black border border-gray-800 hover:bg-gray-900 hover:border-gray-700 transition-colors"
+              >
+                <CardContent className="p-4">
+                  <div className="flex flex-col gap-3">
+                    <Icon className={cn(
+                      "h-5 w-5",
+                      indicator.type === "warning" ? "text-amber-500" : "text-rose-500"
                     )} />
+                    <div>
+                      <p className="text-xs text-gray-400 mb-1">{indicator.name}</p>
+                      <p className="text-3xl font-bold text-white">{indicator.count}</p>
+                    </div>
+                    <div className="h-1 rounded-full bg-gray-800 overflow-hidden">
+                      <div 
+                        className={cn(
+                          "h-full rounded-full transition-all duration-500",
+                          indicator.type === "warning" ? "bg-amber-500" : "bg-rose-500"
+                        )}
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       </div>
 
       {/* Recent Leads Table */}
