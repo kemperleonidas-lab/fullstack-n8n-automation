@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, AlertTriangle, XCircle, Mail, Globe, Brain, Clock, Building } from "lucide-react";
+import { CheckCircle, AlertTriangle, XCircle, Mail, Globe, Bot, Building2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 interface Lead {
@@ -35,20 +35,20 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
   const confidenceScore = lead.confidence_score;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-success";
-    if (score >= 50) return "text-warning";
-    return "text-danger";
+    if (score >= 70) return "text-emerald-500";
+    if (score >= 40) return "text-amber-500";
+    return "text-rose-500";
   };
 
   const getScoreBadgeClass = (score: number) => {
-    if (score >= 80) return "bg-success/10 text-success border-success/20";
-    if (score >= 50) return "bg-warning/10 text-warning border-warning/20";
-    return "bg-danger/10 text-danger border-danger/20";
+    if (score >= 70) return "bg-emerald-500/10 text-emerald-500 border-emerald-500/20";
+    if (score >= 40) return "bg-amber-500/10 text-amber-500 border-amber-500/20";
+    return "bg-rose-500/10 text-rose-500 border-rose-500/20";
   };
 
   const getScoreIcon = (score: number) => {
-    if (score >= 80) return CheckCircle;
-    if (score >= 50) return AlertTriangle;
+    if (score >= 70) return CheckCircle;
+    if (score >= 40) return AlertTriangle;
     return XCircle;
   };
 
@@ -76,23 +76,15 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
       {
         name: "AI Detection",
         score: flags.ai_text_detected ? 25 : 92,
-        icon: Brain,
+        icon: Bot,
         details: flags.ai_text_detected 
           ? "Message shows AI-generated text patterns" 
           : "Message appears to be human-written",
       },
       {
-        name: "Form Completion Time",
-        score: flags.duplicate_submission ? 30 : confidenceScore,
-        icon: Clock,
-        details: flags.duplicate_submission 
-          ? "Unusually fast completion (possible bot)" 
-          : "Normal completion time (~45 seconds)",
-      },
-      {
         name: "Business Verification",
         score: flags.invalid_company ? 20 : 85,
-        icon: Building,
+        icon: Building2,
         details: flags.invalid_company 
           ? "Company information could not be verified" 
           : "Company details match business records",
@@ -121,7 +113,7 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
             </div>
             <p className="text-muted-foreground">Overall Confidence Score</p>
             <Badge variant="outline" className={`mt-2 ${getScoreBadgeClass(confidenceScore)}`}>
-              {lead.is_likely_fake ? "High Risk" : confidenceScore >= 70 ? "Valid" : "Suspicious"}
+              {confidenceScore >= 70 ? "Valid" : confidenceScore >= 40 ? "Suspicious" : "High Risk"}
             </Badge>
           </div>
 
@@ -156,11 +148,11 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
                     <div className="flex items-center gap-3">
                       <ItemIcon className={`h-5 w-5 ${getScoreColor(item.score)}`} />
                       <div>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">{item.details}</p>
+                        <p className="font-semibold text-white">{item.name}</p>
+                        <p className="text-sm text-gray-400">{item.details}</p>
                       </div>
                     </div>
-                    <span className={`text-xl font-bold ${getScoreColor(item.score)}`}>
+                    <span className={`text-2xl font-bold ${getScoreColor(item.score)}`}>
                       {item.score}
                     </span>
                   </div>

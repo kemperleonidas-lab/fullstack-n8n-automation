@@ -10,15 +10,15 @@ const Progress = React.forwardRef<
   const percentage = value || 0;
   
   const getIndicatorColor = () => {
-    if (percentage > 95) return "bg-rose-500";
-    if (percentage > 80) return "bg-amber-500";
-    return "bg-blue-500";
+    if (percentage >= 70) return "bg-emerald-500";
+    if (percentage >= 40) return "bg-amber-500";
+    return "bg-rose-500";
   };
 
   return (
     <ProgressPrimitive.Root
       ref={ref}
-      className={cn("relative h-4 w-full overflow-hidden rounded-full bg-gray-700", className)}
+      className={cn("relative h-4 w-full overflow-hidden rounded-full bg-gray-800", className)}
       {...props}
     >
       <ProgressPrimitive.Indicator
