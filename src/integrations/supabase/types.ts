@@ -21,6 +21,7 @@ export type Database = {
           ai_detection_score: number | null
           analyzed_at: string | null
           breakdown: string | null
+          business_match_status: string | null
           business_verification_score: number | null
           color: string | null
           confidence_score: number | null
@@ -55,6 +56,7 @@ export type Database = {
           ai_detection_score?: number | null
           analyzed_at?: string | null
           breakdown?: string | null
+          business_match_status?: string | null
           business_verification_score?: number | null
           color?: string | null
           confidence_score?: number | null
@@ -89,6 +91,7 @@ export type Database = {
           ai_detection_score?: number | null
           analyzed_at?: string | null
           breakdown?: string | null
+          business_match_status?: string | null
           business_verification_score?: number | null
           color?: string | null
           confidence_score?: number | null
