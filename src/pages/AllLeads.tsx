@@ -21,6 +21,10 @@ interface Lead {
   detection_flags: any;
   analyzed_at: string;
   user_id: string;
+  email_score: number | null;
+  domain_age_score: number | null;
+  ai_detection_score: number | null;
+  business_verification_score: number | null;
 }
 
 export default function AllLeads() {

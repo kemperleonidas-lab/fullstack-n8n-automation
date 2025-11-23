@@ -50,6 +50,10 @@ interface Lead {
   detection_flags: any;
   user_id: string;
   lead_message?: string | null;
+  email_score: number | null;
+  domain_age_score: number | null;
+  ai_detection_score: number | null;
+  business_verification_score: number | null;
 }
 
 interface Stats {

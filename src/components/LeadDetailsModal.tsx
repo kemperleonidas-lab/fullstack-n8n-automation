@@ -14,6 +14,10 @@ interface Lead {
   analyzed_at: string;
   user_id: string;
   lead_message?: string | null;
+  email_score: number | null;
+  domain_age_score: number | null;
+  ai_detection_score: number | null;
+  business_verification_score: number | null;
 }
 
 interface LeadDetailsModalProps {
@@ -52,42 +56,61 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
     return XCircle;
   };
 
-  // Generate validation breakdown based on confidence score and flags
+  // Generate validation breakdown based on actual database scores
   const generateValidationBreakdown = (): ValidationItem[] => {
-    const flags = lead.detection_flags || {};
+    const emailScore = lead.email_score ?? 0;
+    const domainScore = lead.domain_age_score ?? 0;
+    const aiScore = lead.ai_detection_score ?? 0;
+    const businessScore = lead.business_verification_score ?? 0;
+
+    const getEmailDetails = (score: number) => {
+      if (score >= 70) return "Valid email format and trusted domain";
+      if (score >= 40) return "Email domain requires verification";
+      return "Disposable or suspicious email domain detected";
+    };
+
+    const getDomainDetails = (score: number) => {
+      if (score >= 70) return "Established domain with good reputation";
+      if (score >= 40) return "Domain registered within the last year";
+      return "Domain registered recently (less than 6 months)";
+    };
+
+    const getAiDetails = (score: number) => {
+      if (score >= 70) return "Message appears to be human-written";
+      if (score >= 40) return "Message shows some automated patterns";
+      return "Message shows AI-generated text patterns";
+    };
+
+    const getBusinessDetails = (score: number) => {
+      if (score >= 70) return "Company details match business records";
+      if (score >= 40) return "Company information partially verified";
+      return "Company information could not be verified";
+    };
 
     return [
       {
         name: "Email Validation",
-        score: flags.email_suspicious || flags.temp_email ? 35 : 95,
+        score: emailScore,
         icon: Mail,
-        details: flags.email_suspicious || flags.temp_email 
-          ? "Disposable or suspicious email domain detected" 
-          : "Valid email format and trusted domain",
+        details: getEmailDetails(emailScore),
       },
       {
         name: "Domain Age",
-        score: flags.domain_new ? 40 : 90,
+        score: domainScore,
         icon: Globe,
-        details: flags.domain_new 
-          ? "Domain registered recently (less than 6 months)" 
-          : "Established domain with good reputation",
+        details: getDomainDetails(domainScore),
       },
       {
         name: "AI Detection",
-        score: flags.ai_text_detected ? 25 : 92,
+        score: aiScore,
         icon: Bot,
-        details: flags.ai_text_detected 
-          ? "Message shows AI-generated text patterns" 
-          : "Message appears to be human-written",
+        details: getAiDetails(aiScore),
       },
       {
         name: "Business Verification",
-        score: flags.invalid_company ? 20 : 85,
+        score: businessScore,
         icon: Building2,
-        details: flags.invalid_company 
-          ? "Company information could not be verified" 
-          : "Company details match business records",
+        details: getBusinessDetails(businessScore),
       },
     ];
   };
