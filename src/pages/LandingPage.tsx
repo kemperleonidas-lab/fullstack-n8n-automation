@@ -330,166 +330,169 @@ export default function LandingPage() {
 
       {/* ROI Calculator - Redesigned */}
       <section className="py-24 lg:py-32 bg-background-elevated">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="max-w-5xl mx-auto">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="max-w-6xl mx-auto">
             <AnimatedSection>
-              <div className="text-center mb-16">
-                <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+              <div className="text-center mb-12 md:mb-16">
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">
                   Calculate Your Savings
                 </h2>
-                <p className="text-xl text-muted-foreground">
+                <p className="text-base md:text-lg text-muted-foreground">
                   See how much time and money you could save
                 </p>
               </div>
             </AnimatedSection>
 
             <AnimatedSection delay={0.1}>
-              <Card className="bg-card-elevated border-white/10">
-                <CardContent className="p-12">
-                  <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
-                    <div>
-                      <label className="block text-base font-medium mb-3">Leads per month</label>
-                      <Input
-                        type="number"
-                        value={leadsPerMonth}
-                        onChange={(e) => setLeadsPerMonth(e.target.value)}
-                        className="h-12 text-lg bg-background border-white/10"
-                        placeholder="500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-base font-medium mb-3">Estimated fake %</label>
-                      <Input
-                        type="number"
-                        value={fakePercent}
-                        onChange={(e) => setFakePercent(e.target.value)}
-                        className="h-12 text-lg bg-background border-white/10"
-                        placeholder="18"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-base font-medium mb-3">Cost per SDR hour</label>
-                      <Input
-                        type="number"
-                        value={sdrCost}
-                        onChange={(e) => setSdrCost(e.target.value)}
-                        className="h-12 text-lg bg-background border-white/10"
-                        placeholder="35"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-base font-medium mb-3">Select Plan</label>
-                      <Select 
-                        value={selectedPlan} 
-                        onValueChange={(value: "starter" | "pro") => {
-                          setSelectedPlan(value);
-                          setSelectedLeadLimit(value === "starter" ? 500 : 2000);
-                        }}
-                      >
-                        <SelectTrigger className="h-12 text-lg bg-background border-white/10">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="starter">Starter</SelectItem>
-                          <SelectItem value="pro">Pro</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="block text-base font-medium mb-3">Lead Limit</label>
-                      <Select 
-                        value={selectedLeadLimit.toString()} 
-                        onValueChange={(value) => setSelectedLeadLimit(parseInt(value))}
-                      >
-                        <SelectTrigger className="h-12 text-lg bg-background border-white/10">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {selectedPlan === "starter" ? (
-                            <>
-                              <SelectItem value="500">500 leads</SelectItem>
-                              <SelectItem value="1000">1,000 leads</SelectItem>
-                              <SelectItem value="2000">2,000 leads</SelectItem>
-                              <SelectItem value="3000">3,000 leads</SelectItem>
-                              <SelectItem value="4000">4,000 leads</SelectItem>
-                              <SelectItem value="5000">5,000 leads</SelectItem>
-                            </>
-                          ) : (
-                            <>
-                              <SelectItem value="2000">2,000 leads</SelectItem>
-                              <SelectItem value="3000">3,000 leads</SelectItem>
-                              <SelectItem value="4000">4,000 leads</SelectItem>
-                              <SelectItem value="5000">5,000 leads</SelectItem>
-                            </>
-                          )}
-                        </SelectContent>
-                      </Select>
+              <div className="space-y-6 md:space-y-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 lg:gap-4">
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Leads per month</label>
+                    <Input
+                      type="number"
+                      value={leadsPerMonth}
+                      onChange={(e) => setLeadsPerMonth(e.target.value)}
+                      className="min-h-[44px] px-4 py-3 text-white font-medium bg-gray-900 border-gray-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      placeholder="500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Estimated fake %</label>
+                    <Input
+                      type="number"
+                      value={fakePercent}
+                      onChange={(e) => setFakePercent(e.target.value)}
+                      className="min-h-[44px] px-4 py-3 text-white font-medium bg-gray-900 border-gray-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      placeholder="18"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Cost per SDR hour</label>
+                    <Input
+                      type="number"
+                      value={sdrCost}
+                      onChange={(e) => setSdrCost(e.target.value)}
+                      className="min-h-[44px] px-4 py-3 text-white font-medium bg-gray-900 border-gray-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                      placeholder="35"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Select Plan</label>
+                    <Select 
+                      value={selectedPlan} 
+                      onValueChange={(value: "starter" | "pro") => {
+                        setSelectedPlan(value);
+                        setSelectedLeadLimit(value === "starter" ? 500 : 2000);
+                      }}
+                    >
+                      <SelectTrigger className="min-h-[44px] px-4 py-3 text-white font-medium bg-gray-900 border-gray-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="starter">Starter</SelectItem>
+                        <SelectItem value="pro">Pro</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-gray-400 text-sm mb-2">Lead Limit</label>
+                    <Select 
+                      value={selectedLeadLimit.toString()} 
+                      onValueChange={(value) => setSelectedLeadLimit(parseInt(value))}
+                    >
+                      <SelectTrigger className="min-h-[44px] px-4 py-3 text-white font-medium bg-gray-900 border-gray-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectedPlan === "starter" ? (
+                          <>
+                            <SelectItem value="500">500 leads</SelectItem>
+                            <SelectItem value="1000">1,000 leads</SelectItem>
+                            <SelectItem value="2000">2,000 leads</SelectItem>
+                            <SelectItem value="3000">3,000 leads</SelectItem>
+                            <SelectItem value="4000">4,000 leads</SelectItem>
+                            <SelectItem value="5000">5,000 leads</SelectItem>
+                          </>
+                        ) : (
+                          <>
+                            <SelectItem value="2000">2,000 leads</SelectItem>
+                            <SelectItem value="3000">3,000 leads</SelectItem>
+                            <SelectItem value="4000">4,000 leads</SelectItem>
+                            <SelectItem value="5000">5,000 leads</SelectItem>
+                          </>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {exceedsLimit && (
+                  <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                    <div className="flex items-start gap-3">
+                      <div className="text-amber-500 mt-0.5">⚠️</div>
+                      <div>
+                        <p className="text-amber-500 font-medium">
+                          Warning: Your monthly lead input ({leads.toLocaleString()}) exceeds your selected plan limit ({selectedLeadLimit.toLocaleString()})
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Please {selectedPlan === "starter" ? "upgrade to Pro or " : ""}choose a higher lead limit to support your needs.
+                        </p>
+                      </div>
                     </div>
                   </div>
+                )}
 
-                  {exceedsLimit && (
-                    <div className="mb-8 p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                      <div className="flex items-start gap-3">
-                        <div className="text-amber-500 mt-0.5">⚠️</div>
-                        <div>
-                          <p className="text-amber-500 font-medium">
-                            Warning: Your monthly lead input ({leads.toLocaleString()}) exceeds your selected plan limit ({selectedLeadLimit.toLocaleString()})
-                          </p>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Please {selectedPlan === "starter" ? "upgrade to Pro or " : ""}choose a higher lead limit to support your needs.
-                          </p>
-                        </div>
-                      </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <div className="text-center p-6 md:p-8 rounded-xl bg-gradient-to-br from-gray-900 to-black border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+                    <div className="text-xs font-bold text-purple-400 mb-3 tracking-wider">MONTHLY SAVINGS</div>
+                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-purple-500 mb-3">
+                      ${monthlySavings > 0 ? monthlySavings.toLocaleString() : '0'}
                     </div>
-                  )}
-
-                  <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-white/10">
-                    <div className="text-center p-8 rounded-2xl bg-success/5 border border-success/20">
-                      <div className="text-xs font-bold text-success mb-3 tracking-wider">MONTHLY SAVINGS</div>
-                      <div className="text-6xl font-bold text-success mb-3">
-                        ${monthlySavings > 0 ? monthlySavings.toLocaleString() : '0'}
-                      </div>
-                      <div className="text-base text-muted-foreground">
-                        Profit (${monthlyProfit}) - Plan Cost (${planCost})
-                      </div>
-                    </div>
-                    <div className="text-center p-8 rounded-2xl bg-primary/5 border border-primary/20">
-                      <div className="text-xs font-bold text-primary mb-3 tracking-wider">TIME SAVED</div>
-                      <div className="text-6xl font-bold text-primary mb-3">
-                        {hoursSaved}hrs
-                      </div>
-                      <div className="text-base text-muted-foreground">per month per rep</div>
+                    <div className="text-sm md:text-base text-muted-foreground">
+                      Profit (${monthlyProfit}) - Plan Cost (${planCost})
                     </div>
                   </div>
-
-                  {monthlySavings > 0 && (
-                    <div className="mt-8 pt-8 border-t border-white/10">
-                      <div className="flex items-center justify-center gap-12 text-sm text-muted-foreground">
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-foreground mb-1">
-                            {planCost > 0 ? Math.round((monthlySavings / planCost) * 100) : 0}%
-                          </div>
-                          <div>Monthly ROI</div>
-                        </div>
-                        <div className="h-12 w-px bg-border"></div>
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-foreground mb-1">
-                            ${(monthlySavings * 12).toLocaleString()}
-                          </div>
-                          <div>Annual Savings</div>
-                        </div>
-                        <div className="h-12 w-px bg-border"></div>
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-foreground mb-1">
-                            {monthlySavings > 0 ? Math.ceil(planCost / monthlySavings) : 0}
-                          </div>
-                          <div>Days to Break Even</div>
-                        </div>
-                      </div>
+                  <div className="text-center p-6 md:p-8 rounded-xl bg-gradient-to-br from-gray-900 to-black border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+                    <div className="text-xs font-bold text-blue-400 mb-3 tracking-wider">TIME SAVED</div>
+                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-blue-400 mb-3">
+                      {hoursSaved}hrs
                     </div>
-                  )}
-                </CardContent>
-              </Card>
+                    <div className="text-sm md:text-base text-muted-foreground">per month per rep</div>
+                  </div>
+                </div>
+
+                {monthlySavings > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+                    <div className="text-center p-4 rounded-lg bg-gray-900/50 border border-gray-800">
+                      <div className="text-xl md:text-2xl font-bold text-white mb-1">
+                        {planCost > 0 ? Math.round((monthlySavings / planCost) * 100) : 0}%
+                      </div>
+                      <div className="text-gray-500 text-xs uppercase tracking-wide">Monthly ROI</div>
+                    </div>
+                    <div className="text-center p-4 rounded-lg bg-gray-900/50 border border-gray-800">
+                      <div className="text-xl md:text-2xl font-bold text-white mb-1">
+                        ${(monthlySavings * 12).toLocaleString()}
+                      </div>
+                      <div className="text-gray-500 text-xs uppercase tracking-wide">Annual Savings</div>
+                    </div>
+                    <div className="text-center p-4 rounded-lg bg-gray-900/50 border border-gray-800">
+                      <div className="text-xl md:text-2xl font-bold text-white mb-1">
+                        {monthlySavings > 0 ? Math.ceil(planCost / monthlySavings) : 0}
+                      </div>
+                      <div className="text-gray-500 text-xs uppercase tracking-wide">Days to Break Even</div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex justify-center pt-4">
+                  <Link to="/signup" className="w-full sm:w-auto block mx-auto">
+                    <Button size="lg" className="w-full sm:w-auto px-8 py-4 text-base md:text-lg bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-[1.02] transition-all">
+                      Start Free Trial
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
             </AnimatedSection>
           </div>
         </div>
