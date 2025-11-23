@@ -25,6 +25,7 @@ interface Lead {
   domain_age_score: number | null;
   ai_detection_score: number | null;
   business_verification_score: number | null;
+  detailed_explanation?: string | null;
 }
 
 export default function AllLeads() {
