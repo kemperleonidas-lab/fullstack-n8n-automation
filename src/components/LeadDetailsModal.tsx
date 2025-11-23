@@ -18,6 +18,7 @@ interface Lead {
   domain_age_score: number | null;
   ai_detection_score: number | null;
   business_verification_score: number | null;
+  detailed_explanation?: string | null;
 }
 
 interface LeadDetailsModalProps {
@@ -64,6 +65,10 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
     const businessScore = lead.business_verification_score ?? 0;
 
     const getEmailDetails = (score: number) => {
+      // Check if detailed_explanation contains specific text
+      if (lead.detailed_explanation?.includes("Email verification shows some concerns: risky or unverifiable")) {
+        return "Valid email format but not 100% verifiable (Corporate servers block verification)";
+      }
       if (score >= 70) return "Valid email format and trusted domain";
       if (score >= 40) return "Email domain requires verification";
       return "Disposable or suspicious email domain detected";
@@ -78,6 +83,7 @@ export function LeadDetailsModal({ lead, open, onOpenChange }: LeadDetailsModalP
     const getAiDetails = (score: number) => {
       if (score >= 70) return "Message appears to be human-written";
       if (score >= 40) return "Message shows some automated patterns";
+      if (score < 35) return "Message shows strong AI-generated text patterns";
       return "Message shows AI-generated text patterns";
     };
 
