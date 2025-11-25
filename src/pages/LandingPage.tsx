@@ -224,7 +224,7 @@ export default function LandingPage() {
             <div className="grid md:grid-cols-3 gap-8">
               <AnimatedSection delay={0.1}>
                 <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                  <Card className="h-full bg-gray-800 border-white/10 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-200">
+                  <Card className="h-full bg-card border-white/5">
                     <CardContent className="p-8">
                       <div className="w-12 h-12 rounded-xl bg-danger/10 flex items-center justify-center mb-6">
                         <Bot className="h-6 w-6 text-danger" />
@@ -239,7 +239,7 @@ export default function LandingPage() {
 
               <AnimatedSection delay={0.2}>
                 <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                  <Card className="h-full bg-gray-800 border-white/10 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-200">
+                  <Card className="h-full bg-card border-white/5">
                     <CardContent className="p-8">
                       <div className="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-6">
                         <DollarSign className="h-6 w-6 text-warning" />
@@ -254,7 +254,7 @@ export default function LandingPage() {
 
               <AnimatedSection delay={0.3}>
                 <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                  <Card className="h-full bg-gray-800 border-white/10 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-200">
+                  <Card className="h-full bg-card border-white/5">
                     <CardContent className="p-8">
                       <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
                         <Clock className="h-6 w-6 text-primary" />
@@ -443,18 +443,18 @@ export default function LandingPage() {
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                  <div className="text-center p-6 md:p-8 rounded-xl bg-gray-800/50 border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+                  <div className="text-center p-6 md:p-8 rounded-xl bg-gradient-to-br from-gray-900 to-black border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
                     <div className="text-xs font-bold text-purple-400 mb-3 tracking-wider">MONTHLY SAVINGS</div>
-                    <div className="text-5xl font-extrabold text-emerald-400 mb-3">
+                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-purple-500 mb-3">
                       ${monthlySavings > 0 ? monthlySavings.toLocaleString() : '0'}
                     </div>
                     <div className="text-sm md:text-base text-muted-foreground">
                       Profit (${monthlyProfit}) - Plan Cost (${planCost})
                     </div>
                   </div>
-                  <div className="text-center p-6 md:p-8 rounded-xl bg-gray-800/50 border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+                  <div className="text-center p-6 md:p-8 rounded-xl bg-gradient-to-br from-gray-900 to-black border border-gray-800 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
                     <div className="text-xs font-bold text-blue-400 mb-3 tracking-wider">TIME SAVED</div>
-                    <div className="text-5xl font-extrabold text-blue-400 mb-3">
+                    <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-blue-400 mb-3">
                       {hoursSaved}hrs
                     </div>
                     <div className="text-sm md:text-base text-muted-foreground">per month per rep</div>
