@@ -8,8 +8,8 @@ interface ConfidenceBadgeProps {
 
 export function ConfidenceBadge({ score, showIcon = true }: ConfidenceBadgeProps) {
   const getVariant = () => {
-    if (score >= 60) return { label: "Valid", className: "bg-success/10 text-success border-success/20", icon: CheckCircle };
-    if (score >= 30) return { label: "Suspicious", className: "bg-warning/10 text-warning border-warning/20", icon: AlertTriangle };
+    if (score >= 80) return { label: "Valid", className: "bg-success/10 text-success border-success/20", icon: CheckCircle };
+    if (score >= 50) return { label: "Suspicious", className: "bg-warning/10 text-warning border-warning/20", icon: AlertTriangle };
     return { label: "High Risk", className: "bg-danger/10 text-danger border-danger/20", icon: XCircle };
   };
 
