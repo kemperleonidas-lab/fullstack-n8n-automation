@@ -1,0 +1,1018 @@
+{
+  "name": "Main Lead Verification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "=:client_id/lead-validation",
+        "options": {
+          "responseData": "success"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2976,
+        784
+      ],
+      "id": "a4c33f7c-c94c-49eb-bacd-af160c53088d",
+      "name": "Webhook",
+      "webhookId": "33489027-1b7d-444f-9582-a9773debd807"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "customers_public",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "keyValue": "={{$json[\"params\"][\"client_id\"]}}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -2320,
+        544
+      ],
+      "id": "1c743a5d-bd63-43ab-8335-d0e45477890d",
+      "name": "Get plan_tier",
+      "credentials": {
+        "supabaseApi": {
+          "id": "E0AfKBhMvcHMW6AP",
+          "name": "Lovable Cloud"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hunter.io/v2/email-verifier?email={{$node[\"Switch\"].json[\"lead_email\"]}}&api_key=c37f9f01f951ad5887bcf2bda41fdf1a86a9a29b\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -976,
+        464
+      ],
+      "id": "0a0a4213-2d4d-45be-b97b-2c8f0be1282d",
+      "name": "Email validation"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hunter.io response\nconst hunterResponse = $input.item.json;\n\n// Extract data safely\nconst status = hunterResponse.data?.status || hunterResponse.status;\nconst result = hunterResponse.data?.result || hunterResponse.result;\nconst hunterScore = hunterResponse.data?.score || hunterResponse.score || 0;\nconst email = hunterResponse.data?.email || hunterResponse.email;\n\n// Extract domain for cross-check\nconst domain = email && email.includes(\"@\") ? email.split(\"@\")[1].toLowerCase() : null;\n\n// Default\nlet score = 0;\nlet flag = null;\n\n// Handle specific cases\nif (status === \"invalid\" && result === \"undeliverable\") {\n  // If domain looks legit, mark as unknown instead of fail\n  if (domain && !domain.includes(\"tempmail\") && !domain.includes(\"mailinator\")) {\n    score = 70;\n    flag = \"Unable to verify (likely business domain blocks validation)\";\n  } else {\n    score = 0;\n    flag = \"Invalid or undeliverable email\";\n  }\n} else if (result === \"disposable\") {\n  score = 10;\n  flag = \"Disposable email address\";\n} else if (status === \"accept_all\" || result === \"risky\") {\n  score = 80;\n  flag = \"Catch-all or risky domain (common for business)\";\n} else if (status === \"valid\" && result === \"deliverable\") {\n  score = 100;\n  flag = null;\n} else {\n  score = hunterScore || 70;\n  flag = \"Uncertain result\";\n}\n\nreturn {\n  ...$input.item.json,\n  domain,\n  email_validation: {\n    status,\n    result,\n    hunter_score: hunterScore\n  },\n  email_score: score,\n  email_flag: flag\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        464
+      ],
+      "id": "09b35b46-1b0b-4f11-b9dd-5f1d84d67627",
+      "name": "Confidence score"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.api-ninjas.com/v1/whois?domain={{ $json.domain }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "iEEt1tQDQ+fQ8tMYhNhOVw==DEqOru4UlT3dj8sD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -592,
+        464
+      ],
+      "id": "b086d9e0-8dbc-4a66-ac37-cb0a80d03a0a",
+      "name": "Domain Age"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get AI detection result from simplified output\nconst aiResponse = $input.item.json;\n\n// The response should be in the 'message' field\nlet responseText = aiResponse.message || aiResponse.text || aiResponse.content || \"\";\n\n// If it's still an object, try to get the content\nif (typeof responseText === 'object') {\n  responseText = responseText.content || responseText.text || JSON.stringify(responseText);\n}\n\nlet isAI = false;\nlet confidence = 0;\nlet reasoning = \"\";\n\ntry {\n  // Try to parse as JSON\n  let parsed;\n  \n  if (typeof responseText === 'string') {\n    // Remove any markdown code blocks if present\n    responseText = responseText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n    parsed = JSON.parse(responseText);\n  } else {\n    parsed = responseText;\n  }\n  \n  isAI = parsed.is_ai || false;\n  confidence = parsed.confidence || 0;\n  reasoning = parsed.reasoning || \"\";\n  \n} catch (error) {\n  // If parsing fails, try to extract values with regex\n  const isAIMatch = responseText.match(/\"is_ai\"\\s*:\\s*(true|false)/i);\n  const confMatch = responseText.match(/\"confidence\"\\s*:\\s*(\\d+)/);\n  const reasonMatch = responseText.match(/\"reasoning\"\\s*:\\s*\"([^\"]*)\"/);\n  \n  if (isAIMatch) isAI = isAIMatch[1].toLowerCase() === 'true';\n  if (confMatch) confidence = parseInt(confMatch[1]);\n  if (reasonMatch) reasoning = reasonMatch[1];\n  \n  // If still no data, assume neutral\n  if (!isAIMatch && !confMatch) {\n    confidence = 50;\n    reasoning = \"Unable to analyze text\";\n  }\n}\n\n// Calculate score (human = good, AI = bad)\nlet score = 0;\nlet flag = null;\n\nif (isAI && confidence > 80) {\n  score = 10;\n  flag = \"Likely AI-generated message\";\n} else if (isAI && confidence > 60) {\n  score = 40;\n  flag = \"Possibly AI-generated\";\n} else if (isAI && confidence > 40) {\n  score = 70;\n  flag = null; // Borderline\n} else {\n  score = 100;\n  flag = null; // Human written\n}\n\nreturn {\n  ...$input.item.json,\n  ai_detection: {\n    is_ai: isAI,\n    confidence: confidence,\n    reasoning: reasoning\n  },\n  ai_detection_score: score,\n  ai_detection_flag: flag\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        464
+      ],
+      "id": "5790b905-97e5-4944-8242-a856ec206b92",
+      "name": "AI confidence score"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// FINAL CONFIDENCE SCORE CALCULATION - STARTER PLAN\n// ============================================\n\n// Get all scores from previous nodes\nconst emailScore = $('Confidence score').first().json.email_score || 0;\nconst domainAgeScore = $('Confidence score 2').first().json.domain_age_score || 0;\nconst aiScore = $('AI confidence score').first().json.ai_detection_score || 0;\n\n// ============================================\n// DEFINE WEIGHTS (STARTER PLAN - NO BUSINESS VERIFICATION)\n// ============================================\n\nconst weights = {\n  email: 0.45,      // 45% (increased from 40%)\n  domainAge: 0.25,  // 25% (increased from 22%)\n  ai: 0.30          // 30% (decreased from 33%)\n};\n// Total: 100%\n\n// ============================================\n// CALCULATE WEIGHTED CONFIDENCE SCORE\n// ============================================\n\nconst confidenceScore = Math.round(\n  (emailScore * weights.email) +\n  (domainAgeScore * weights.domainAge) +\n  (aiScore * weights.ai)\n);\n\n// ============================================\n// COLLECT ALL FLAGS\n// ============================================\n\nconst flags = [];\nif ($input.item.json.email_flag) flags.push($input.item.json.email_flag);\nif ($input.item.json.domain_age_flag) flags.push($input.item.json.domain_age_flag);\nif ($input.item.json.ai_detection_flag) flags.push($input.item.json.ai_detection_flag);\n\n// ============================================\n// DETERMINE VERDICT & ACTION\n// ============================================\n\nlet verdict = \"\";\nlet action = \"\";\nlet color = \"\";\nlet verdictExplanation = \"\";\n\nif (confidenceScore >= 80) {\n  verdict = \"HIGH QUALITY\";\n  action = \"PASS\";\n  color = \"green\";\n  verdictExplanation = \"This lead passed all verification checks with high confidence. All signals indicate a legitimate, high-quality lead.\";\n} else if (confidenceScore >= 50) {\n  verdict = \"SUSPICIOUS\";\n  action = \"REVIEW\";\n  color = \"yellow\";\n  verdictExplanation = \"This lead shows some concerning signals that warrant manual review. Not necessarily fake, but requires human verification before processing.\";\n} else {\n  verdict = \"HIGH RISK\";\n  action = \"BLOCK\";\n  color = \"red\";\n  verdictExplanation = \"This lead failed multiple verification checks and is likely fake, spam, or malicious. Recommended action is to block automatically.\";\n}\n\n// ============================================\n// GENERATE DETAILED EXPLANATION\n// ============================================\n\nlet explanationParts = [];\n\n// Email explanation\nif (emailScore >= 90) {\n  explanationParts.push(\"✅ Email is valid and deliverable\");\n} else if (emailScore >= 60) {\n  explanationParts.push(\"⚠️ Email verification shows some concerns: \" + ($input.item.json.email_flag || \"risky or unverifiable\"));\n} else if (emailScore >= 40) {\n  explanationParts.push(\"⚠️ Email is risky: \" + ($input.item.json.email_flag || \"catch-all or accept-all domain\"));\n} else {\n  explanationParts.push(\"❌ Email failed verification: \" + ($input.item.json.email_flag || \"invalid or disposable\"));\n}\n\n// Domain age explanation\nif (domainAgeScore >= 85) {\n  explanationParts.push(\"✅ Domain is well-established (\" + ($input.item.json.domain_age_years || \"several\") + \" years old)\");\n} else if (domainAgeScore >= 70) {\n  explanationParts.push(\"⚠️ Domain is relatively young (less than 2 years old)\");\n} else if (domainAgeScore >= 50) {\n  explanationParts.push(\"⚠️ Domain is new (less than 6 months old)\");\n} else if (domainAgeScore > 0) {\n  explanationParts.push(\"❌ Domain is very new (less than 1 month old) - high fraud risk\");\n} else {\n  explanationParts.push(\"⚠️ Domain age could not be verified\");\n}\n\n// AI detection explanation\nif (aiScore >= 90) {\n  explanationParts.push(\"✅ Message appears to be human-written with natural language\");\n} else if (aiScore >= 70) {\n  explanationParts.push(\"⚠️ Message shows some automated patterns but may be human\");\n} else if (aiScore >= 40) {\n  explanationParts.push(\"⚠️ Message likely AI-generated: \" + ($input.item.json.ai_detection?.reasoning || \"formal and repetitive patterns\"));\n} else {\n  explanationParts.push(\"❌ Message is likely AI-generated or bot-written: \" + ($input.item.json.ai_detection?.reasoning || \"generic template language\"));\n}\n\nconst detailedExplanation = explanationParts.join(\"\\n\");\n\n// ============================================\n// DETERMINE LEAD QUALITY TIER (SIMPLIFIED FOR STARTER)\n// ============================================\n\nlet leadTier = \"\";\nlet leadPriority = \"\";\n\nif (confidenceScore >= 80) {\n  leadTier = \"Verified\";\n  leadPriority = \"High\";\n} else if (confidenceScore >= 50) {\n  leadTier = \"Needs Review\";\n  leadPriority = \"Medium\";\n} else {\n  leadTier = \"High Risk\";\n  leadPriority = \"Low\";\n}\n\n// ============================================\n// BUILD BREAKDOWN FOR DASHBOARD\n// ============================================\n\nconst breakdown = {\n  email_validation: {\n    score: emailScore,\n    weight: \"45%\",\n    contribution: Math.round(emailScore * weights.email),\n    status: emailScore >= 90 ? \"✅ Pass\" : emailScore >= 60 ? \"⚠️ Warning\" : \"❌ Fail\"\n  },\n  domain_age: {\n    score: domainAgeScore,\n    weight: \"25%\",\n    contribution: Math.round(domainAgeScore * weights.domainAge),\n    status: domainAgeScore >= 85 ? \"✅ Pass\" : domainAgeScore >= 50 ? \"⚠️ Warning\" : \"❌ Fail\",\n    age_years: $('Confidence score 2').first().json.domain_age_years || null\n  },\n  ai_detection: {\n    score: aiScore,\n    weight: \"30%\",\n    contribution: Math.round(aiScore * weights.ai),\n    status: aiScore >= 70 ? \"✅ Pass\" : aiScore >= 40 ? \"⚠️ Warning\" : \"❌ Fail\",\n    is_ai: $input.item.json.ai_detection?.is_ai || false,\n    confidence: $input.item.json.ai_detection?.confidence || 0\n  }\n};\n\n// ============================================\n// RETURN FINAL RESULT\n// ============================================\n\nreturn {\n  // Original input data\n  email: $input.item.json.email,\n  company: $('Webhook').first().json.body.company || null,\n  message: $input.item.json.message || null,\n  domain: $input.item.json.domain,\n  \n  // Final score and verdict\n  confidence_score: confidenceScore,\n  verdict: verdict,\n  action: action,\n  color: color,\n  verdict_explanation: verdictExplanation,\n  detailed_explanation: detailedExplanation,\n  \n  // Lead quality classification\n  lead_tier: leadTier,\n  lead_priority: leadPriority,\n  \n  // All flags\n  flags: flags,\n  flag_count: flags.length,\n  \n  // Detailed breakdown for dashboard\n  breakdown: breakdown,\n  \n  // Timestamps\n  analyzed_at: new Date().toISOString(),\n  \n  // Keep all individual verification data\n  email_validation: $input.item.json.email_validation || {},\n  domain_age: {\n    days: $input.item.json.domain_age_days,\n    years: $input.item.json.domain_age_years,\n    score: domainAgeScore\n  },\n  ai_detection: $input.item.json.ai_detection || {}\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        464
+      ],
+      "id": "0f105c8c-2e30-4c66-8683-ec82ae720a1c",
+      "name": "FINAL confidence score"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get creation date from WHOIS response\nconst creationDate = $input.item.json.creation_date;\n\nif (!creationDate) {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 0,\n    domain_age_flag: \"Unknown domain age\"\n  };\n}\n\n// Handle both Unix timestamp and date string\nlet created;\nif (typeof creationDate === 'number') {\n  // Unix timestamp in seconds → convert to milliseconds\n  created = new Date(creationDate * 1000);\n} else if (typeof creationDate === 'string') {\n  // Date string like \"1995-08-14\" or \"1995-08-14T00:00:00Z\"\n  created = new Date(creationDate);\n} else {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 50,\n    domain_age_flag: \"Invalid domain creation date format\"\n  };\n}\n\n// Check if date is valid\nif (isNaN(created.getTime())) {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 50,\n    domain_age_flag: \"Unable to parse domain creation date\"\n  };\n}\n\nconst now = new Date();\n\n// Calculate age\nconst ageInDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));\nconst ageInYears = parseFloat((ageInDays / 365).toFixed(1));\n\n// Score domain age (older = better)\nlet score = 0;\nlet flag = null;\n\nif (ageInDays < 30) {\n  score = 20;\n  flag = \"Very new domain (< 1 month)\";\n} else if (ageInDays < 180) {\n  score = 50;\n  flag = \"New domain (< 6 months)\";\n} else if (ageInDays < 365) {\n  score = 70;\n  flag = \"Young domain (< 1 year)\";\n} else if (ageInDays < 730) {\n  score = 85;\n  flag = null; // Acceptable\n} else {\n  score = 100;\n  flag = null; // Established domain\n}\n\n// ✅ Convert to ISO string for Supabase timestamp\nconst createdISO = created.toISOString();\n\nreturn {\n  ...$input.item.json,\n  creation_date: createdISO, // replace numeric with ISO date string\n  domain_age_days: ageInDays,\n  domain_age_years: ageInYears,\n  domain_age_score: score,\n  domain_age_flag: flag\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        464
+      ],
+      "id": "53245211-acc9-4bcf-a716-7afd787ff6f1",
+      "name": "Confidence score 2"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hunter.io/v2/email-verifier?email={{$node[\"Switch\"].json[\"lead_email\"]}}&api_key=c37f9f01f951ad5887bcf2bda41fdf1a86a9a29b\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -944,
+        880
+      ],
+      "id": "fd76a9b6-d679-44ed-b6cd-10c1b8e2b027",
+      "name": "Email validation1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hunter.io response\nconst hunterResponse = $input.item.json;\n\n// Extract data safely\nconst status = hunterResponse.data?.status || hunterResponse.status;\nconst result = hunterResponse.data?.result || hunterResponse.result;\nconst hunterScore = hunterResponse.data?.score || hunterResponse.score || 0;\nconst email = hunterResponse.data?.email || hunterResponse.email;\n\n// Extract domain for cross-check\nconst domain = email && email.includes(\"@\") ? email.split(\"@\")[1].toLowerCase() : null;\n\n// Default\nlet score = 0;\nlet flag = null;\n\n// Handle specific cases\nif (status === \"invalid\" && result === \"undeliverable\") {\n  // If domain looks legit, mark as unknown instead of fail\n  if (domain && !domain.includes(\"tempmail\") && !domain.includes(\"mailinator\")) {\n    score = 70;\n    flag = \"Unable to verify (likely business domain blocks validation)\";\n  } else {\n    score = 0;\n    flag = \"Invalid or undeliverable email\";\n  }\n} else if (result === \"disposable\") {\n  score = 10;\n  flag = \"Disposable email address\";\n} else if (status === \"accept_all\" || result === \"risky\") {\n  score = 80;\n  flag = \"Catch-all or risky domain (common for business)\";\n} else if (status === \"valid\" && result === \"deliverable\") {\n  score = 100;\n  flag = null;\n} else {\n  score = hunterScore || 70;\n  flag = \"Uncertain result\";\n}\n\nreturn {\n  ...$input.item.json,\n  domain,\n  email_validation: {\n    status,\n    result,\n    hunter_score: hunterScore\n  },\n  email_score: score,\n  email_flag: flag\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        880
+      ],
+      "id": "99fcaf81-6ede-4b0d-b1b6-07fc5668ba25",
+      "name": "Confidence score1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.api-ninjas.com/v1/whois?domain={{ $json.domain }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "iEEt1tQDQ+fQ8tMYhNhOVw==DEqOru4UlT3dj8sD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -592,
+        880
+      ],
+      "id": "b62ef259-f66e-4fd9-ad4c-342b538c5cd8",
+      "name": "Domain Age1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get creation date from WHOIS response\nconst creationDate = $input.item.json.creation_date;\n\nif (!creationDate) {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 0,\n    domain_age_flag: \"Unknown domain age\"\n  };\n}\n\n// Handle both Unix timestamp and date string\nlet created;\nif (typeof creationDate === 'number') {\n  // Unix timestamp in seconds → convert to milliseconds\n  created = new Date(creationDate * 1000);\n} else if (typeof creationDate === 'string') {\n  // Date string like \"1995-08-14\" or \"1995-08-14T00:00:00Z\"\n  created = new Date(creationDate);\n} else {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 50,\n    domain_age_flag: \"Invalid domain creation date format\"\n  };\n}\n\n// Check if date is valid\nif (isNaN(created.getTime())) {\n  return {\n    ...$input.item.json,\n    domain_age_days: null,\n    domain_age_years: null,\n    domain_age_score: 50,\n    domain_age_flag: \"Unable to parse domain creation date\"\n  };\n}\n\nconst now = new Date();\n\n// Calculate age\nconst ageInDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));\nconst ageInYears = parseFloat((ageInDays / 365).toFixed(1));\n\n// Score domain age (older = better)\nlet score = 0;\nlet flag = null;\n\nif (ageInDays < 30) {\n  score = 20;\n  flag = \"Very new domain (< 1 month)\";\n} else if (ageInDays < 180) {\n  score = 50;\n  flag = \"New domain (< 6 months)\";\n} else if (ageInDays < 365) {\n  score = 70;\n  flag = \"Young domain (< 1 year)\";\n} else if (ageInDays < 730) {\n  score = 85;\n  flag = null; // Acceptable\n} else {\n  score = 100;\n  flag = null; // Established domain\n}\n\nreturn {\n  ...$input.item.json,\n  domain_age_days: ageInDays,\n  domain_age_years: ageInYears,\n  domain_age_score: score,\n  domain_age_flag: flag\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        880
+      ],
+      "id": "58cd9077-6132-4547-a75b-23858bf8567f",
+      "name": "Confidence score2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get AI detection result from simplified output\nconst aiResponse = $input.item.json;\n\n// The response should be in the 'message' field\nlet responseText = aiResponse.message || aiResponse.text || aiResponse.content || \"\";\n\n// If it's still an object, try to get the content\nif (typeof responseText === 'object') {\n  responseText = responseText.content || responseText.text || JSON.stringify(responseText);\n}\n\nlet isAI = false;\nlet confidence = 0;\nlet reasoning = \"\";\n\ntry {\n  // Try to parse as JSON\n  let parsed;\n  \n  if (typeof responseText === 'string') {\n    // Remove any markdown code blocks if present\n    responseText = responseText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n    parsed = JSON.parse(responseText);\n  } else {\n    parsed = responseText;\n  }\n  \n  isAI = parsed.is_ai || false;\n  confidence = parsed.confidence || 0;\n  reasoning = parsed.reasoning || \"\";\n  \n} catch (error) {\n  // If parsing fails, try to extract values with regex\n  const isAIMatch = responseText.match(/\"is_ai\"\\s*:\\s*(true|false)/i);\n  const confMatch = responseText.match(/\"confidence\"\\s*:\\s*(\\d+)/);\n  const reasonMatch = responseText.match(/\"reasoning\"\\s*:\\s*\"([^\"]*)\"/);\n  \n  if (isAIMatch) isAI = isAIMatch[1].toLowerCase() === 'true';\n  if (confMatch) confidence = parseInt(confMatch[1]);\n  if (reasonMatch) reasoning = reasonMatch[1];\n  \n  // If still no data, assume neutral\n  if (!isAIMatch && !confMatch) {\n    confidence = 50;\n    reasoning = \"Unable to analyze text\";\n  }\n}\n\n// Calculate score (human = good, AI = bad)\nlet score = 0;\nlet flag = null;\n\nif (isAI && confidence > 80) {\n  score = 10;\n  flag = \"Likely AI-generated message\";\n} else if (isAI && confidence > 60) {\n  score = 40;\n  flag = \"Possibly AI-generated\";\n} else if (isAI && confidence > 40) {\n  score = 70;\n  flag = null; // Borderline\n} else {\n  score = 100;\n  flag = null; // Human written\n}\n\nreturn {\n  ...$input.item.json,\n  ai_detection: {\n    is_ai: isAI,\n    confidence: confidence,\n    reasoning: reasoning\n  },\n  ai_detection_score: score,\n  ai_detection_flag: flag\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        880
+      ],
+      "id": "66b27cb7-d088-45f1-8318-ba095ae74e53",
+      "name": "AI confidence score1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get data from previous nodes\nconst claimedCompany = $('Switch').first().json.lead_company;\nconst email = $input.item.json.email;\nconst domain = $('Confidence score1').first().json.domain || (email && email.includes(\"@\") ? email.split(\"@\")[1] : null);\n\n// Hunter.io data (not used directly here but kept for consistency)\nconst hunterEmailData = $input.item.json;\n\n// Check if domain exists\nif (!domain) {\n  return {\n    ...$input.item.json,\n    business_verification: {\n      claimed_company: claimedCompany || null,\n      domain: null,\n      is_personal_email: null,\n      match_status: \"No domain detected\"\n    },\n    business_verification_score: 0,\n    business_verification_flag: \"Missing or invalid domain\"\n  };\n}\n\n// Personal email domains list\nconst personalDomains = [\n  'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com',\n  'icloud.com', 'aol.com', 'protonmail.com', 'mail.com',\n  'yandex.com', 'zoho.com', 'gmx.com', 'live.com',\n  'me.com', 'msn.com', 'qq.com', '163.com'\n];\n\nconst isPersonalEmail = personalDomains.includes(domain.toLowerCase());\n\nlet score = 0;\nlet flag = null;\nlet matchStatus = \"\";\n\n// If no company claimed, neutral score\nif (!claimedCompany || claimedCompany.trim() === \"\") {\n  return {\n    ...$input.item.json,\n    business_verification: {\n      claimed_company: null,\n      domain,\n      is_personal_email: isPersonalEmail,\n      match_status: \"No company provided\"\n    },\n    business_verification_score: 70,\n    business_verification_flag: null\n  };\n}\n\n// If personal email used with company claim\nif (isPersonalEmail) {\n  score = 40;\n  flag = \"Personal email used for business\";\n  matchStatus = \"Personal email domain\";\n} \n// Business domain - check if company name matches domain\nelse {\n  const claimedNormalized = claimedCompany\n    .toLowerCase()\n    .replace(/[^a-z0-9]/g, '');\n  \n  const domainNormalized = domain\n    .toLowerCase()\n    .replace(/\\.(com|net|org|io|co)$/g, '')\n    .replace(/[^a-z0-9]/g, '');\n  \n  const companyInDomain = domainNormalized.includes(claimedNormalized);\n  const domainInCompany = claimedNormalized.includes(domainNormalized);\n  \n  const similarity = calculateSimilarity(claimedNormalized, domainNormalized);\n  \n  if (companyInDomain || domainInCompany || similarity > 0.7) {\n    score = 100;\n    flag = null;\n    matchStatus = \"Company matches domain\";\n  } else if (similarity > 0.4) {\n    score = 70;\n    flag = \"Company name partially matches domain\";\n    matchStatus = \"Partial match\";\n  } else {\n    score = 30;\n    flag = \"Company name doesn't match email domain\";\n    matchStatus = \"Mismatch\";\n  }\n}\n\n// --- Helper functions ---\nfunction calculateSimilarity(str1, str2) {\n  if (!str1 || !str2) return 0;\n  const longer = str1.length > str2.length ? str1 : str2;\n  const shorter = str1.length > str2.length ? str2 : str1;\n  if (longer.length === 0) return 1.0;\n  if (longer.includes(shorter)) return 0.8;\n  const editDistance = levenshteinDistance(longer, shorter);\n  return (longer.length - editDistance) / longer.length;\n}\n\nfunction levenshteinDistance(str1, str2) {\n  const matrix = [];\n  for (let i = 0; i <= str2.length; i++) matrix[i] = [i];\n  for (let j = 0; j <= str1.length; j++) matrix[0][j] = j;\n  for (let i = 1; i <= str2.length; i++) {\n    for (let j = 1; j <= str1.length; j++) {\n      if (str2.charAt(i - 1) === str1.charAt(j - 1)) {\n        matrix[i][j] = matrix[i - 1][j - 1];\n      } else {\n        matrix[i][j] = Math.min(\n          matrix[i - 1][j - 1] + 1,\n          matrix[i][j - 1] + 1,\n          matrix[i - 1][j] + 1\n        );\n      }\n    }\n  }\n  return matrix[str2.length][str1.length];\n}\n\nreturn {\n  ...$input.item.json,\n  business_verification: {\n    claimed_company: claimedCompany,\n    domain,\n    is_personal_email: isPersonalEmail,\n    match_status: matchStatus\n  },\n  business_verification_score: score,\n  business_verification_flag: flag\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        880
+      ],
+      "id": "bc14ab8d-c91c-4086-bbfc-f170d02b791e",
+      "name": "Business+Domain Match+Conf score1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json[\"plan_tier\"]}}",
+                    "rightValue": "starter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1126fa6e-8ee9-43e3-b359-75a7551b2a0b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3c67af20-e006-4560-b18b-63d6f2d5d585",
+                    "leftValue": "={{$json[\"plan_tier\"]}}",
+                    "rightValue": "pro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1648,
+        672
+      ],
+      "id": "5dc43799-a60e-4b3f-a21b-53226543af3d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2016,
+        672
+      ],
+      "id": "cfb3150a-98b1-4fff-9249-32c34b1bd99b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are an expert linguistic analyst specialized in detecting AI-generated text versus human-written text.  \nYour job is to classify short text submissions and produce only valid JSON in this exact format:\n\n{\n  \"is_ai\": true or false,\n  \"confidence\": number between 0 and 100,\n  \"reasoning\": \"short, plain-language explanation\",\n  \"indicators\": [\"key\", \"textual\", \"features\", \"you\", \"noticed\"]\n}\n\nGuidelines:\n- Always output valid JSON, with no extra text before or after it.\n- Be decisive. If unsure, still return your best estimate.\n- Base your decision on linguistic and behavioral cues — not random guessing.\n- Focus on **how** the message is written, not what it says.\n\nWeigh features in this order of importance:\n1. Specificity and personalization (high = human)\n2. Grammar perfection or overly formal phrasing (high = AI)\n3. Repetition or template-like tone (AI)\n4. Emotion, slang, or typos (human)\n5. Generic phrases like \"I am reaching out\" or \"I would like to inquire\" (AI)\n\nReturn only the JSON result.",
+              "role": "system"
+            },
+            {
+              "content": "=Analyze this form submission message and determine whether it was written by an AI or a human:\n\n{{$node[\"Switch\"].json[\"lead_message\"]}}\n\nBefore answering, study these examples:\n\nExample 1:\nMessage: \"I am reaching out to inquire about your pricing and potential collaboration opportunities.\"\nResult: { \"is_ai\": true, \"confidence\": 88, \"reasoning\": \"Perfect grammar and vague phrasing typical of AI-generated messages.\", \"indicators\": [\"formal tone\", \"lack of specifics\", \"template phrase 'I am reaching out'\"] }\n\nExample 2:\nMessage: \"Hey, saw your site on Product Hunt — do you guys integrate with Airtable? Would love to test it!\"\nResult: { \"is_ai\": false, \"confidence\": 94, \"reasoning\": \"Casual tone and specific context indicate a real person writing.\", \"indicators\": [\"slang\", \"personal reference\", \"specific product mention\"] }\n\nExample 3:\nMessage: \"I would like to know more about your solutions.\"\nResult: { \"is_ai\": true, \"confidence\": 80, \"reasoning\": \"Generic phrasing and lack of personalization suggest AI text.\", \"indicators\": [\"generic inquiry\", \"no specific details\"] }\n\nExample 4:\nMessage: \"Hey, sorry if this is the wrong form — I just want to confirm if your API supports bulk upload?\"\nResult: { \"is_ai\": false, \"confidence\": 90, \"reasoning\": \"Apology, self-awareness, and conversational flow suggest human origin.\", \"indicators\": [\"natural hesitation\", \"informal tone\", \"contextual question\"] }\n\nNow analyze the user’s message below using the same logic.  \nRespond **only** with JSON in the specified format."
+            }
+          ]
+        },
+        "options": {
+          "frequency_penalty": 0,
+          "maxTokens": 150,
+          "presence_penalty": 0,
+          "temperature": 0,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -240,
+        880
+      ],
+      "id": "31cb9f33-22d1-4c42-88df-69dccd7a9160",
+      "name": "AI PRO",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "EHzVkdwpJHTKudHR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are an expert linguistic analyst specialized in detecting AI-generated text versus human-written text.  \nYour job is to classify short text submissions and produce only valid JSON in this exact format:\n\n{\n  \"is_ai\": true or false,\n  \"confidence\": number between 0 and 100,\n  \"reasoning\": \"short, plain-language explanation\",\n  \"indicators\": [\"key\", \"textual\", \"features\", \"you\", \"noticed\"]\n}\n\nGuidelines:\n- Always output valid JSON, with no extra text before or after it.\n- Be decisive. If unsure, still return your best estimate.\n- Base your decision on linguistic and behavioral cues — not random guessing.\n- Focus on **how** the message is written, not what it says.\n\nWeigh features in this order of importance:\n1. Specificity and personalization (high = human)\n2. Grammar perfection or overly formal phrasing (high = AI)\n3. Repetition or template-like tone (AI)\n4. Emotion, slang, or typos (human)\n5. Generic phrases like \"I am reaching out\" or \"I would like to inquire\" (AI)\n\nReturn only the JSON result.",
+              "role": "system"
+            },
+            {
+              "content": "=Analyze this form submission message and determine whether it was written by an AI or a human:\n\n{{$node[\"Switch\"].json[\"lead_message\"]}}\n\nBefore answering, study these examples:\n\nExample 1:\nMessage: \"I am reaching out to inquire about your pricing and potential collaboration opportunities.\"\nResult: { \"is_ai\": true, \"confidence\": 88, \"reasoning\": \"Perfect grammar and vague phrasing typical of AI-generated messages.\", \"indicators\": [\"formal tone\", \"lack of specifics\", \"template phrase 'I am reaching out'\"] }\n\nExample 2:\nMessage: \"Hey, saw your site on Product Hunt — do you guys integrate with Airtable? Would love to test it!\"\nResult: { \"is_ai\": false, \"confidence\": 94, \"reasoning\": \"Casual tone and specific context indicate a real person writing.\", \"indicators\": [\"slang\", \"personal reference\", \"specific product mention\"] }\n\nExample 3:\nMessage: \"I would like to know more about your solutions.\"\nResult: { \"is_ai\": true, \"confidence\": 80, \"reasoning\": \"Generic phrasing and lack of personalization suggest AI text.\", \"indicators\": [\"generic inquiry\", \"no specific details\"] }\n\nExample 4:\nMessage: \"Hey, sorry if this is the wrong form — I just want to confirm if your API supports bulk upload?\"\nResult: { \"is_ai\": false, \"confidence\": 90, \"reasoning\": \"Apology, self-awareness, and conversational flow suggest human origin.\", \"indicators\": [\"natural hesitation\", \"informal tone\", \"contextual question\"] }\n\nNow analyze the user’s message below using the same logic.  \nRespond **only** with JSON in the specified format."
+            }
+          ]
+        },
+        "options": {
+          "frequency_penalty": 0,
+          "maxTokens": 150,
+          "presence_penalty": 0,
+          "temperature": 0,
+          "topP": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -240,
+        464
+      ],
+      "id": "61ccdf8a-46cd-42a0-ac04-ce2121dd62eb",
+      "name": "AI Starter",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "EHzVkdwpJHTKudHR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pxgpqgrohwuwsqymmaht.supabase.co/functions/v1/ingest-lead",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "a3d7c8f42e6b7e1a5d0b9c3f8a7f9d12"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "lead_company",
+              "value": "={{$node[\"Switch\"].json[\"lead_company\"]}}"
+            },
+            {
+              "name": "lead_message",
+              "value": "={{$node[\"Switch\"].json[\"lead_message\"]}}"
+            },
+            {
+              "name": "lead_domain",
+              "value": "={{$node[\"Switch\"].json[\"domain\"]}}"
+            },
+            {
+              "name": "verdict",
+              "value": "={{ $json.verdict }}"
+            },
+            {
+              "name": "action",
+              "value": "={{ $json.action }}"
+            },
+            {
+              "name": "color",
+              "value": "={{ $json.color }}"
+            },
+            {
+              "name": "lead_tier",
+              "value": "={{ $json.lead_tier }}"
+            },
+            {
+              "name": "lead_priority",
+              "value": "={{ $json.lead_priority }}"
+            },
+            {
+              "name": "verdict_explanation",
+              "value": "={{ $json.verdict_explanation }}"
+            },
+            {
+              "name": "email_score",
+              "value": "={{ $json.breakdown.email_validation.score }}"
+            },
+            {
+              "name": "domain_age_score",
+              "value": "={{ $json.breakdown.domain_age.score }}"
+            },
+            {
+              "name": "ai_detection_score",
+              "value": "={{ $json.breakdown.ai_detection.score }}"
+            },
+            {
+              "name": "confidence_score",
+              "value": "={{ $json.confidence_score }}"
+            },
+            {
+              "name": "lead_email",
+              "value": "={{$node[\"Switch\"].json[\"lead_email\"]}}"
+            },
+            {
+              "name": "lead_name",
+              "value": "={{$node[\"Switch\"].json[\"lead_name\"]}}{{$node[\"Switch\"].json[\"lead_surname\"]}}"
+            },
+            {
+              "name": "domain_age_years",
+              "value": "={{ $json.breakdown.domain_age.age_years }}"
+            },
+            {
+              "name": "is_ai_generated",
+              "value": "={{ $json.breakdown.ai_detection.is_ai }}"
+            },
+            {
+              "name": "ai_confidence",
+              "value": "={{ $json.breakdown.ai_detection.confidence }}"
+            },
+            {
+              "name": "analyzed_at",
+              "value": "={{ $json.analyzed_at }}"
+            },
+            {
+              "name": "breakdown",
+              "value": "={{ $json.breakdown }}"
+            },
+            {
+              "name": "user_id",
+              "value": "={{$node[\"Switch\"].json[\"user_id\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        464
+      ],
+      "id": "b7681bb7-87ff-463e-80bb-9c1768719837",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the webhook body\nconst body = $input.item.json.body || $input.item.json;\n\n// Initialize normalized output\nlet normalized = {\n  lead_email: null,\n  lead_name: null,\n  lead_surname: null,\n  lead_company: null,\n  lead_message: null,\n  domain: null\n};\n\n// ========================================\n// TYPEFORM STRUCTURE\n// ========================================\nif (body.form_response && body.form_response.answers) {\n  const answers = body.form_response.answers;\n  const fields = body.form_response.definition?.fields || [];\n  \n  // Create a map of field ID to field title\n  const fieldMap = {};\n  fields.forEach(field => {\n    fieldMap[field.id] = (field.title || '').toLowerCase();\n  });\n  \n  answers.forEach(answer => {\n    const fieldId = answer.field?.id;\n    const fieldTitle = fieldMap[fieldId] || '';\n    const fieldType = (answer.type || '').toLowerCase();\n    \n    // Get the value based on answer type\n    let value = null;\n    if (fieldType === 'email') {\n      value = answer.email;\n    } else if (fieldType === 'text') {\n      value = answer.text;\n    } else {\n      value = answer[fieldType] || answer.text;\n    }\n    \n    if (!value || typeof value !== 'string') return;\n    \n    // Match based on field title\n    if (fieldType === 'email' || fieldTitle.includes('email')) {\n      normalized.lead_email = value;\n    } else if (fieldTitle.includes('first') && fieldTitle.includes('name')) {\n      normalized.lead_name = value;\n    } else if (fieldTitle.includes('last') && fieldTitle.includes('name')) {\n      normalized.lead_surname = value;\n    } else if (fieldTitle.includes('surname')) {\n      normalized.lead_surname = value;\n    } else if (fieldTitle.includes('company') || fieldTitle.includes('business')) {\n      normalized.lead_company = value;\n    } else if (fieldTitle.includes('why') || fieldTitle.includes('interest') || fieldTitle.includes('message') || fieldTitle.includes('service')) {\n      normalized.lead_message = value;\n    } else if (fieldTitle.includes('name') && !normalized.lead_name) {\n      // Fallback: any field with \"name\" that hasn't been assigned yet\n      normalized.lead_name = value;\n    }\n  });\n}\n\n// ========================================\n// FILLOUT STRUCTURE\n// ========================================\nelse if (body.submission?.questions || body.questions) {\n  const questions = body.submission?.questions || body.questions || [];\n  \n  questions.forEach(question => {\n    const name = (question.name || '').toLowerCase();\n    const value = question.value;\n    \n    if (!value || typeof value !== 'string') return;\n    \n    if (name.includes('email') || name === 'email') {\n      normalized.lead_email = value;\n    } else if (name.includes('name') && !name.includes('surname') && !name.includes('last')) {\n      normalized.lead_name = value;\n    } else if (name.includes('surname') || name.includes('last')) {\n      normalized.lead_surname = value;\n    } else if (name.includes('business') || name.includes('company')) {\n      normalized.lead_company = value;\n    } else if (name.includes('why') || name.includes('interest') || name.includes('message') || name.includes('service')) {\n      normalized.lead_message = value;\n    }\n  });\n}\n\n// ========================================\n// FLAT STRUCTURE (custom forms, Zapier, Make.com)\n// ========================================\nelse {\n  // Try to extract from flat body structure\n  Object.keys(body).forEach(key => {\n    const keyLower = key.toLowerCase();\n    const value = body[key];\n    \n    if (!value || typeof value !== 'string') return;\n    \n    if (keyLower.includes('email')) {\n      normalized.lead_email = value;\n    } else if (keyLower.includes('name') && !keyLower.includes('surname') && !keyLower.includes('last')) {\n      normalized.lead_name = value;\n    } else if (keyLower.includes('surname') || keyLower.includes('last')) {\n      normalized.lead_surname = value;\n    } else if (keyLower.includes('company') || keyLower.includes('business')) {\n      normalized.lead_company = value;\n    } else if (keyLower.includes('message') || keyLower.includes('interest')) {\n      normalized.lead_message = value;\n    }\n  });\n}\n\n// Extract domain from email\nif (normalized.lead_email) {\n  normalized.domain = normalized.lead_email.split('@')[1];\n}\n\n// Validation\nif (!normalized.lead_email) {\n  throw new Error('No email field found in form submission');\n}\n\nreturn normalized;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2544,
+        816
+      ],
+      "id": "b29d003b-56c9-4841-8335-e261228268e0",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pxgpqgrohwuwsqymmaht.supabase.co/functions/v1/ingest-lead",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-webhook-secret",
+              "value": "a3d7c8f42e6b7e1a5d0b9c3f8a7f9d12"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "lead_company",
+              "value": "={{$node[\"Switch\"].json[\"lead_company\"]}}"
+            },
+            {
+              "name": "lead_message",
+              "value": "={{$node[\"Switch\"].json[\"lead_message\"]}}"
+            },
+            {
+              "name": "lead_domain",
+              "value": "={{$node[\"Switch\"].json[\"domain\"]}}"
+            },
+            {
+              "name": "verdict",
+              "value": "={{ $json.verdict }}"
+            },
+            {
+              "name": "action",
+              "value": "={{ $json.action }}"
+            },
+            {
+              "name": "color",
+              "value": "={{ $json.color }}"
+            },
+            {
+              "name": "lead_tier",
+              "value": "={{ $json.lead_tier }}"
+            },
+            {
+              "name": "lead_priority",
+              "value": "={{ $json.lead_priority }}"
+            },
+            {
+              "name": "verdict_explanation",
+              "value": "={{ $json.verdict_explanation }}"
+            },
+            {
+              "name": "email_score",
+              "value": "={{ $json.breakdown.email_validation.score }}"
+            },
+            {
+              "name": "domain_age_score",
+              "value": "={{ $json.breakdown.domain_age.score }}"
+            },
+            {
+              "name": "ai_detection_score",
+              "value": "={{ $json.breakdown.ai_detection.score }}"
+            },
+            {
+              "name": "confidence_score",
+              "value": "={{ $json.confidence_score }}"
+            },
+            {
+              "name": "lead_email",
+              "value": "={{$node[\"Switch\"].json[\"lead_email\"]}}"
+            },
+            {
+              "name": "lead_name",
+              "value": "={{$node[\"Switch\"].json[\"lead_name\"]}} {{$node[\"Switch\"].json[\"lead_surname\"]}}"
+            },
+            {
+              "name": "domain_age_years",
+              "value": "={{ $json.breakdown.domain_age.age_years }}"
+            },
+            {
+              "name": "is_ai_generated",
+              "value": "={{ $json.breakdown.ai_detection.is_ai }}"
+            },
+            {
+              "name": "ai_confidence",
+              "value": "={{ $json.breakdown.ai_detection.confidence }}"
+            },
+            {
+              "name": "analyzed_at",
+              "value": "={{ $json.analyzed_at }}"
+            },
+            {
+              "name": "breakdown",
+              "value": "={{ $json.breakdown }}"
+            },
+            {
+              "name": "user_id",
+              "value": "={{$node[\"Switch\"].json[\"user_id\"]}}"
+            },
+            {
+              "name": "business_verification_score",
+              "value": "={{ $('Final confidence score').item.json.breakdown.business_verification.score }}"
+            },
+            {
+              "name": "business_match_status",
+              "value": "={{ $('Final confidence score').item.json.breakdown.business_verification.match_status }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        880
+      ],
+      "id": "38b16581-33da-486b-b54d-c0e5a8f48c42",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd615747-86ff-429c-a3f0-b5af566ca59c",
+              "leftValue": "={{$node[\"Switch\"].json[\"webhook_alerts_enabled\"]}}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "349b3dd2-20c6-4441-be7a-c2099dc721d0",
+              "leftValue": "={{$node[\"Final confidence score\"].json[\"verdict\"]}}",
+              "rightValue": "SUSPICIOUS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        880
+      ],
+      "id": "ce53507c-93a0-4d18-942b-a1bf0ee2fa19",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// FINAL CONFIDENCE SCORE CALCULATION\n// ============================================\n\n// Get all scores from previous nodes\nconst emailScore = $('Confidence score1').first().json.email_score || 0;\nconst domainAgeScore = $('Confidence score2').first().json.domain_age_score || 0;\nconst aiScore = $('AI confidence score1').first().json.ai_detection_score || 0;\nconst businessScore = $input.first().json.business_verification_score || 0;\n\n// ============================================\n// DEFINE WEIGHTS (NO FORM TIME)\n// ============================================\n\nconst weights = {\n  email: 0.40,      // 40%\n  domainAge: 0.22,  // 22%\n  ai: 0.33,         // 33%\n  business: 0.05    // 5%\n};\n// Total: 100%\n\n// ============================================\n// CALCULATE WEIGHTED CONFIDENCE SCORE\n// ============================================\n\nconst confidenceScore = Math.round(\n  (emailScore * weights.email) +\n  (domainAgeScore * weights.domainAge) +\n  (aiScore * weights.ai) +\n  (businessScore * weights.business)\n);\n\n// ============================================\n// COLLECT ALL FLAGS\n// ============================================\n\nconst flags = [];\nif ($input.item.json.email_flag) flags.push($input.item.json.email_flag);\nif ($input.item.json.domain_age_flag) flags.push($input.item.json.domain_age_flag);\nif ($input.item.json.ai_detection_flag) flags.push($input.item.json.ai_detection_flag);\nif ($input.item.json.business_verification_flag) flags.push($input.item.json.business_verification_flag);\n\n// ============================================\n// DETERMINE VERDICT & ACTION\n// ============================================\n\nlet verdict = \"\";\nlet action = \"\";\nlet color = \"\";\nlet verdictExplanation = \"\";\n\nif (confidenceScore >= 80) {\n  verdict = \"HIGH QUALITY\";\n  action = \"PASS\";\n  color = \"green\";\n  verdictExplanation = \"This lead passed all verification checks with high confidence. All signals indicate a legitimate, high-quality lead.\";\n} else if (confidenceScore >= 50) {\n  verdict = \"SUSPICIOUS\";\n  action = \"REVIEW\";\n  color = \"yellow\";\n  verdictExplanation = \"This lead shows some concerning signals that warrant manual review. Not necessarily fake, but requires human verification before processing.\";\n} else {\n  verdict = \"HIGH RISK\";\n  action = \"BLOCK\";\n  color = \"red\";\n  verdictExplanation = \"This lead failed multiple verification checks and is likely fake, spam, or malicious. Recommended action is to block automatically.\";\n}\n\n// ============================================\n// GENERATE DETAILED EXPLANATION\n// ============================================\n\nlet explanationParts = [];\n\n// Email explanation\nif (emailScore >= 90) {\n  explanationParts.push(\"✅ Email is valid and deliverable\");\n} else if (emailScore >= 60) {\n  explanationParts.push(\"⚠️ Email verification shows some concerns: \" + ($input.item.json.email_flag || \"risky or unverifiable\"));\n} else if (emailScore >= 40) {\n  explanationParts.push(\"⚠️ Email is risky: \" + ($input.item.json.email_flag || \"catch-all or accept-all domain\"));\n} else {\n  explanationParts.push(\"❌ Email failed verification: \" + ($input.item.json.email_flag || \"invalid or disposable\"));\n}\n\n// Domain age explanation\nif (domainAgeScore >= 85) {\n  explanationParts.push(\"✅ Domain is well-established (\" + ($input.item.json.domain_age_years || \"several\") + \" years old)\");\n} else if (domainAgeScore >= 70) {\n  explanationParts.push(\"⚠️ Domain is relatively young (less than 2 years old)\");\n} else if (domainAgeScore >= 50) {\n  explanationParts.push(\"⚠️ Domain is new (less than 6 months old)\");\n} else if (domainAgeScore > 0) {\n  explanationParts.push(\"❌ Domain is very new (less than 1 month old) - high fraud risk\");\n} else {\n  explanationParts.push(\"⚠️ Domain age could not be verified\");\n}\n\n// AI detection explanation\nif (aiScore >= 90) {\n  explanationParts.push(\"✅ Message appears to be human-written with natural language\");\n} else if (aiScore >= 70) {\n  explanationParts.push(\"⚠️ Message shows some automated patterns but may be human\");\n} else if (aiScore >= 40) {\n  explanationParts.push(\"⚠️ Message likely AI-generated: \" + ($input.item.json.ai_detection?.reasoning || \"formal and repetitive patterns\"));\n} else {\n  explanationParts.push(\"❌ Message is likely AI-generated or bot-written: \" + ($input.item.json.ai_detection?.reasoning || \"generic template language\"));\n}\n\n// Business match explanation\nconst isPersonalEmail = $input.item.json.business_verification?.is_personal_email || false;\nconst matchStatus = $input.item.json.business_verification?.match_status || \"\";\n\nif (businessScore >= 90) {\n  explanationParts.push(\"✅ Company name matches email domain\");\n} else if (businessScore >= 70) {\n  if (matchStatus === \"No company provided\") {\n    explanationParts.push(\"ℹ️ No company name provided for verification\");\n  } else {\n    explanationParts.push(\"⚠️ Company name partially matches domain\");\n  }\n} else if (isPersonalEmail) {\n  explanationParts.push(\"⚠️ Personal email used (Gmail, Yahoo, etc.) - may be freelancer or SMB\");\n} else if (businessScore >= 30) {\n  explanationParts.push(\"⚠️ Company name doesn't match email domain - possible mismatch\");\n} else {\n  explanationParts.push(\"❌ Significant mismatch between claimed company and email domain\");\n}\n\nconst detailedExplanation = explanationParts.join(\"\\n\");\n\n// ============================================\n// DETERMINE LEAD QUALITY TIER\n// ============================================\n\nlet leadTier = \"\";\nlet leadPriority = \"\";\n\nif (businessScore >= 90 && !isPersonalEmail) {\n  leadTier = \"Enterprise\";\n  leadPriority = \"High\";\n} else if (businessScore >= 70 && !isPersonalEmail) {\n  leadTier = \"Corporate\";\n  leadPriority = \"Medium\";\n} else if (isPersonalEmail) {\n  leadTier = \"SMB/Freelancer\";\n  leadPriority = \"Low\";\n} else {\n  leadTier = \"Unverified\";\n  leadPriority = \"Medium\";\n}\n\n// ============================================\n// BUILD BREAKDOWN FOR DASHBOARD\n// ============================================\n\nconst breakdown = {\n  email_validation: {\n    score: emailScore,\n    weight: \"40%\",\n    contribution: Math.round(emailScore * weights.email),\n    status: emailScore >= 90 ? \"✅ Pass\" : emailScore >= 60 ? \"⚠️ Warning\" : \"❌ Fail\"\n  },\n  domain_age: {\n    score: domainAgeScore,\n    weight: \"22%\",\n    contribution: Math.round(domainAgeScore * weights.domainAge),\n    status: domainAgeScore >= 85 ? \"✅ Pass\" : domainAgeScore >= 50 ? \"⚠️ Warning\" : \"❌ Fail\",\n    age_years: $('Confidence score2').first().json.domain_age_years || null\n  },\n  ai_detection: {\n    score: aiScore,\n    weight: \"33%\",\n    contribution: Math.round(aiScore * weights.ai),\n    status: aiScore >= 70 ? \"✅ Pass\" : aiScore >= 40 ? \"⚠️ Warning\" : \"❌ Fail\",\n    is_ai: $input.item.json.ai_detection?.is_ai || false,\n    confidence: $input.item.json.ai_detection?.confidence || 0\n  },\n  business_verification: {\n    score: businessScore,\n    weight: \"5%\",\n    contribution: Math.round(businessScore * weights.business),\n    status: businessScore >= 90 ? \"✅ Pass\" : businessScore >= 70 ? \"⚠️ Warning\" : businessScore >= 40 ? \"⚠️ Personal\" : \"❌ Fail\",\n    match_status: matchStatus\n  }\n};\n\n// ============================================\n// RETURN FINAL RESULT\n// ============================================\n\nreturn {\n  // Original input data\n  email: $input.item.json.email,\n  company: $('Webhook').first().json.body.company || null,\n  message: $input.item.json.message || null,\n  domain: $input.item.json.domain,\n  \n  // Final score and verdict\n  confidence_score: confidenceScore,\n  verdict: verdict,\n  action: action,\n  color: color,\n  verdict_explanation: verdictExplanation,\n  detailed_explanation: detailedExplanation,\n  \n  // Lead quality classification\n  lead_tier: leadTier,\n  lead_priority: leadPriority,\n  \n  // All flags\n  flags: flags,\n  flag_count: flags.length,\n  \n  // Detailed breakdown for dashboard\n  breakdown: breakdown,\n  \n  // Timestamps\n  analyzed_at: new Date().toISOString(),\n  \n  // Keep all individual verification data\n  email_validation: $input.item.json.email_validation || {},\n  domain_age: {\n    days: $input.item.json.domain_age_days,\n    years: $input.item.json.domain_age_years,\n    score: domainAgeScore\n  },\n  ai_detection: $input.item.json.ai_detection || {},\n  business_verification: $input.item.json.business_verification || {}\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        880
+      ],
+      "id": "d04f1d32-c6be-4f1e-987d-f5600d4ccc6c",
+      "name": "Final confidence score"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$node[\"Switch\"].json[\"webhook_url\"]}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $node[\"Message\"].json.alertData }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1440,
+        704
+      ],
+      "id": "20ade377-00ee-4178-8817-4344c6a08483",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get lead data from FINAL confidence score node\nconst finalData = $node[\"Final confidence score\"].json;\nconst action = finalData.action;\n\n// Don't send alerts for high-quality leads or blocked leads\nif (action === 'PASS' || action === 'BLOCK') {\n  return [];\n}\n\n// Get lead data from \"Code in JavaScript\" node (the first processing node)\nconst normalizedData = $node[\"Code in JavaScript\"].json;\n\nconst email = normalizedData.lead_email || 'Not provided';\nconst company = normalizedData.lead_company || 'Not provided';\nconst message = normalizedData.lead_message || null;\nconst score = finalData.confidence_score;\nconst flags = finalData.flags || [];\nconst timestamp = new Date(finalData.analyzed_at).toLocaleString('en-US', {\n  month: 'short',\n  day: 'numeric',\n  year: 'numeric',\n  hour: '2-digit',\n  minute: '2-digit'\n});\n\n// Only process REVIEW actions\nif (action !== 'REVIEW') {\n  return [];\n}\n\n// SUSPICIOUS LEAD ALERT\nconst alertData = {\n  text: `⚠️ Suspicious Lead Detected - Needs Review`,\n  blocks: [\n    {\n      type: \"header\",\n      text: {\n        type: \"plain_text\",\n        text: \"⚠️ Suspicious Lead Detected\",\n        emoji: true\n      }\n    },\n    {\n      type: \"section\",\n      fields: [\n        {\n          type: \"mrkdwn\",\n          text: `*Email:*\\n${email}`\n        },\n        {\n          type: \"mrkdwn\",\n          text: `*Company:*\\n${company}`\n        },\n        {\n          type: \"mrkdwn\",\n          text: `*Confidence Score:*\\n${score}/100`\n        },\n        {\n          type: \"mrkdwn\",\n          text: `*Status:*\\nNeeds Manual Review`\n        }\n      ]\n    },\n    {\n      type: \"section\",\n      text: {\n        type: \"mrkdwn\",\n        text: `*🚩 Risk Flags:*\\n• ${flags.join('\\n• ')}`\n      }\n    },\n    {\n      type: \"section\",\n      text: {\n        type: \"mrkdwn\",\n        text: `*📝 Message Preview:*\\n${message || 'No message provided'}`\n      }\n    },\n    {\n      type: \"actions\",\n      elements: [\n        {\n          type: \"button\",\n          text: {\n            type: \"plain_text\",\n            text: \"Review in Dashboard\"\n          },\n          url: \"https://your-app.lovable.app/leads\",\n          style: \"primary\"\n        }\n      ]\n    },\n    {\n      type: \"context\",\n      elements: [\n        {\n          type: \"mrkdwn\",\n          text: `🕐 Received: ${timestamp}`\n        }\n      ]\n    }\n  ]\n};\n\nreturn { alertData };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        784
+      ],
+      "id": "198e24e1-edf3-4feb-bc05-f63db93866a9",
+      "name": "Message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get plan_tier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get plan_tier": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email validation": {
+      "main": [
+        [
+          {
+            "node": "Confidence score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence score": {
+      "main": [
+        [
+          {
+            "node": "Domain Age",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domain Age": {
+      "main": [
+        [
+          {
+            "node": "Confidence score 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI confidence score": {
+      "main": [
+        [
+          {
+            "node": "FINAL confidence score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FINAL confidence score": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence score 2": {
+      "main": [
+        [
+          {
+            "node": "AI Starter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email validation1": {
+      "main": [
+        [
+          {
+            "node": "Confidence score1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence score1": {
+      "main": [
+        [
+          {
+            "node": "Domain Age1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domain Age1": {
+      "main": [
+        [
+          {
+            "node": "Confidence score2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence score2": {
+      "main": [
+        [
+          {
+            "node": "AI PRO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI confidence score1": {
+      "main": [
+        [
+          {
+            "node": "Business+Domain Match+Conf score1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business+Domain Match+Conf score1": {
+      "main": [
+        [
+          {
+            "node": "Final confidence score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Email validation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email validation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI PRO": {
+      "main": [
+        [
+          {
+            "node": "AI confidence score1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Starter": {
+      "main": [
+        [
+          {
+            "node": "AI confidence score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final confidence score": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5dc12769-263a-4213-a513-68f24c1bf0b4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "918b29735ffc8400d88d0baff9ca77fac8e059c8f1db8beeac39562ba9edd03a"
+  },
+  "id": "3L7lVZOq2BXoRWUv",
+  "tags": []
+}
