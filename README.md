@@ -1,73 +1,28 @@
-# Welcome to your Lovable project
+Full-Stack Automation: AI-Powered Lead Scoring Engine
+Overview
+This project is an automated "Gatekeeper" system designed to solve a common business problem: the high volume of low-quality or spam lead entries that waste sales teams' time.
 
-## Project info
+Built using n8n, Supabase, and Lovable, the engine instantly ingests form data, enriches it with external APIs, analyzes intent using AI, and grades leads using a custom weighted algorithm.
 
-**URL**: https://lovable.dev/projects/67d7c04d-ea7d-4743-95fc-8a2735642364
+The Architecture
+The system operates in three distinct stages to ensure only high-quality leads make it to the final dashboard:
 
-## How can I edit this code?
+Dynamic Identification: Uses a custom webhook structure (.../webhook/:client_id/lead-validation) to identify clients and enforce specific subscription tiers.
 
-There are several ways of editing your application.
+Logic Routing: A Switch node separates traffic between Starter and Pro tiers, allowing for scalable differentiation without duplicating entire workflows.
 
-**Use Lovable**
+The Intelligence Layer: * Email Validation: Checks for disposable/invalid domains.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/67d7c04d-ea7d-4743-95fc-8a2735642364) and start prompting.
+Domain Age: Verifies business longevity.
 
-Changes made via Lovable will be committed automatically to this repo.
+AI-Text Detection: Uses OpenAI to differentiate between bot-like behavior and genuine business intent.
 
-**Use your preferred IDE**
+Business Matching (Pro Only): A custom JavaScript implementation using the Levenshtein Distance algorithm to verify if a user's email domain matches their claimed company.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Technical Deep Dive: The "Universal Adapter"
+One of the biggest technical hurdles was standardizing data from various sources (Fillout, Typeform, etc.). I developed a custom JavaScript "Universal Adapter" node that normalizes various input structures into a single, predictable JSON object. It took a lot of tries and trial-and-error to get right, but it now makes the engine entirely form-agnostic.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Personal Reflection
+This was my first experience using n8n, Supabase, and Lovable. I naturally came up against obstacles that felt insurmountable—moments where I thought I had tried everything and wouldn't be able to solve the issue.
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/67d7c04d-ea7d-4743-95fc-8a2735642364) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+By pushing through anyway, I ended up disproving those doubts. This project taught me that the most important part of learning is to always push through. You have to keep moving forward, learn as you go, and adjust. I am fascinated by this emerging world of automation and am eager to dive into new, undiscovered areas.
