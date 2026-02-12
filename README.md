@@ -11,13 +11,14 @@ Dynamic Identification: Uses a custom webhook structure (.../webhook/:client_id/
 
 Logic Routing: A Switch node separates traffic between Starter and Pro tiers, allowing for scalable differentiation without duplicating entire workflows.
 
-The Intelligence Layer: * Email Validation: Checks for disposable/invalid domains.
+The Intelligence Layer: 
+1. Email Validation: Checks for disposable/invalid domains.
 
-Domain Age: Verifies business longevity.
+2. Domain Age: Verifies business longevity.
 
-AI-Text Detection: Uses OpenAI to differentiate between bot-like behavior and genuine business intent.
+3. AI-Text Detection: Uses OpenAI to differentiate between bot-like behavior and genuine business intent.
 
-Business Matching (Pro Only): A custom JavaScript implementation using the Levenshtein Distance algorithm to verify if a user's email domain matches their claimed company.
+4. Business Matching (Pro Only): A custom JavaScript implementation using the Levenshtein Distance algorithm to verify if a user's email domain matches their claimed company.
 
 Technical Deep Dive: The "Universal Adapter"
 One of the biggest technical hurdles was standardizing data from various sources (Fillout, Typeform, etc.). I developed a custom JavaScript "Universal Adapter" node that normalizes various input structures into a single, predictable JSON object. It took a lot of tries and trial-and-error to get right, but it now makes the engine entirely form-agnostic.
